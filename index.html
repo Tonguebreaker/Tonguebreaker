@@ -4456,14 +4456,14 @@ async function cloudRun(){if(role!='gm'||!CL.key||CL.hold)return;
    const u=await SBX.rpc('codex_save',{p_cid:id,p_tok:CL.tok,p_k:k,p_d:await cEnc(k,by),p_prev:CL.force?null:(r?r.u:'')});CL.rows.set(k,{u,h})}
   /* never treat scenes that simply have not loaded yet as deleted */
   if(CL.sc||scenes.length)for(const k of[...CL.rows.keys()])if(!want.has(k)){await SBX.rpc('codex_del',{p_cid:id,p_tok:CL.tok,p_k:k});CL.rows.delete(k)}
-  CL.force=0;CL.at=Date.now()}
+  CL.force=0;CL.dirty=0;CL.at=Date.now()}
  catch(e){const m=String(e&&e.message||e);
   if(/conflict/.test(m)){CL.hold=1;CL.msg='The cloud copy was changed elsewhere (another device?). Saving is paused so nothing is overwritten.'}
   else if(/denied/.test(m)){CL.hold=1;CL.msg='The cloud save refused this GM key.'}
   else{CL.msg='Cloud save failed ('+m+'). Retrying...';CL.T=setTimeout(cloudKick,15000)}}
  if(role=='gm'&&camp){db('put',camRec());render()}}
 const cloudSync=()=>CL.p=CL.p.then(cloudRun);
-function cloudKick(sc){if(sc)CL.sc=1;if(role!='gm'||!CL.key||CL.hold)return;clearTimeout(CL.T);CL.T=setTimeout(cloudSync,15000)}
+function cloudKick(sc){if(sc)CL.sc=1;if(role!='gm'||!CL.key||CL.hold)return;CL.dirty=1}
 function cloudStop(){clearTimeout(CL.T);CL.key='';CL.rows=new Map();CL.hold=CL.force=CL.sc=CL.at=0;CL.msg='';CL.ready=null}
 async function cloudFlush(){if(!CL.key)return true;clearTimeout(CL.T);await cloudSync();return!CL.msg}
 /* a campaign keeps its GM key (and so its cloud copy) across "New join code" */
@@ -4486,7 +4486,7 @@ async function closeCamp(){const cl=!!CL.key;
 /* Save now: the same flush that runs before closing; while saving is paused by a conflict the button is off, so nothing can overwrite the cloud copy */
 async function cloudNow(){if(CL.sv||CL.hold)return;CL.sv=1;render();try{await cloudFlush()}finally{CL.sv=0;render()}}
 function cloudUI(){if(!CL.key)return[];const sv=btn('Save now',cloudNow);sv.disabled=!!(CL.sv||CL.hold);
- const a=[el('div','sub','Cloud save: '+(CL.sv?'saving...':CL.msg||(CL.at?'saved at '+new Date(CL.at).toLocaleTimeString():'saving shortly...'))),sv,btn('Copy GM key',()=>navigator.clipboard&&navigator.clipboard.writeText(CL.key).catch(()=>{})),el('div','sub','The GM key reopens this campaign on any device. Keep it private.')];
+ const a=[el('div','sub','Cloud save: '+(CL.sv?'saving...':CL.msg||((CL.at?'saved at '+new Date(CL.at).toLocaleTimeString():'not saved yet')+(CL.dirty?' · unsaved changes, press Save now':'')))),sv,btn('Copy GM key',()=>navigator.clipboard&&navigator.clipboard.writeText(CL.key).catch(()=>{})),el('div','sub','The GM key reopens this campaign on any device. Keep it private.')];
  if(CL.hold&&/changed elsewhere/.test(CL.msg))a.push(btn('Overwrite the cloud copy',()=>{CL.hold=0;CL.force=1;CL.msg='';cloudKick()}));return a}
 const mine=()=>window.VIEW?MINE:S;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -4508,7 +4508,7 @@ function openCard(x){if(x.me||x.gm&&role=='gm')return document.querySelector('na
  if(role=='gm'){for(const m of members.values())if(m.slot==x.id&&m.sheet)return enterView(x.id,JSON.parse(JSON.stringify(m.sheet)),true,x.c.name);return say('No sheet from that player yet.')}
  if(!x.can)return say((x.c.name||'That player')+' has not shared their sheet with you.');seal({t:'view',slot:x.id}).then(m=>host&&host.open&&host.send(m))}
 /* ---- GM side ---- */
-async function hostStart(name,code,saved){code=code||rnd(8)+'-'+rnd(16);const[id,sec]=code.split('-');await mkKey(sec);camp={name:ST(name,60)||'Campaign',code};role='gm';cloudInit(saved);dbk('get','scenes').then(v=>{if(Array.isArray(v)){scenes=v.map(cleanScene).filter(Boolean);act=0;CL.sc=1}});dbk('get','tokenlib').then(v=>{if(Array.isArray(v))lib=v.slice(0,200).map(e=>({n:ST(e&&e.n,30),sz:num(e&&e.sz,.5,TOKSZ,1),img:jpeg(e&&e.img,TOKMAX)?e.img:''})).filter(e=>e.img)});
+async function hostStart(name,code,saved){code=code||rnd(8)+'-'+rnd(16);const[id,sec]=code.split('-');await mkKey(sec);camp={name:ST(name,60)||'Campaign',code};role='gm';cloudInit(saved);scenesGet().then(v=>{if(Array.isArray(v)){scenes=v.map(cleanScene).filter(Boolean);act=0;CL.sc=1}});dbk('get','tokenlib').then(v=>{if(Array.isArray(v))lib=v.slice(0,200).map(e=>({n:ST(e&&e.n,30),sz:num(e&&e.sz,.5,TOKSZ,1),img:jpeg(e&&e.img,TOKMAX)?e.img:''})).filter(e=>e.img)});
  if(saved&&saved.m){gmAllow=new Set(slotOk(saved.ga));ban=new Set((saved.b||[]).filter(x=>/^[A-Z2-9]{16}$/.test(x)).slice(0,200));saved.m.forEach(x=>{if(/^[A-Z2-9]{16}$/.test(x.pid||'')&&x.s&&x.s.f&&x.s.f.name){const sh=cleanSheet(x.s,clean);members.set(x.pid,{slot:ST(x.slot,8),sheet:sh,card:null,conn:null,allow:new Set(slotOk(x.a))});sh&&cardOf(sh,c=>{members.get(x.pid).card=c;bcast()})}})}
  peer=SBX.host(id);peer.on('open',()=>{say('');bcast()});
  peer.on('error',e=>say(e.msg||'Connection problem ('+e.type+').'));
@@ -4572,7 +4572,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-act=v]'))reques
 /* ===== Map: scenes, grid, tokens, live sync (GM is the authority) ===== */
 const SQ3=Math.sqrt(3);let meas=false,mline=null,csEl=null,hintEl=null,lib=[],libSel=null,fogTool=null,brush=4,fq={r:new Set(),h:new Set()},pfog=new Map(),rem={},pings=[],anim=0,lastMs=0;let scenes=[],act=0,pscene=null,sel=null,view={x:0,y:0,k:1},mapOpen=false,mapSaveT,drag=null;
 const dbk=(op,k,v)=>new Promise(r=>{if(typeof indexedDB=='undefined')return r();const q=indexedDB.open('codexcamp',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>r();q.onsuccess=()=>{const s=q.result.transaction('k',op=='get'?'readonly':'readwrite').objectStore('k'),x=op=='get'?s.get(k):s.put(v,k);x.onsuccess=()=>r(x.result);x.onerror=()=>r()}});
-const saveScenes=()=>{clearTimeout(mapSaveT);mapSaveT=setTimeout(()=>role=='gm'&&(cloudKick(1),dbk('put','scenes',scenes)),900)};
+const saveScenes=()=>{clearTimeout(mapSaveT);mapSaveT=setTimeout(()=>role=='gm'&&(cloudKick(1),scenesPut()),900)};
 const curScene=()=>role=='gm'?scenes[act]:pscene;
 const imgc=new Map(),imgOf=u=>{if(!u)return null;let i=imgc.get(u);if(!i){i=new Image();i.onload=()=>drawMap();i.src=u;imgc.set(u,i);if(imgc.size>150)imgc.delete(imgc.keys().next().value)}return i.complete&&i.naturalWidth?i:null};
 const WH=sc=>[sc.w||2000,sc.h||1400];
@@ -4669,7 +4669,7 @@ function ensureH(sc){if(role!='gm'||!sc||hist.has(sc))return;hist.set(sc,{s:[sna
 function commit(){clearTimeout(cmT);const sc=scenes[act],H=role=='gm'&&sc&&hist.get(sc);if(!H)return;const s=snapS(sc);if(s===H.s[H.i])return;H.s.length=H.i+1;H.ti.length=H.i+1;H.s.push(s);H.ti.push({...sc.ti});H.i=H.s.length-1;if(H.s.length>60){H.s.shift();H.ti.shift();H.i--}}
 function commitSoon(){clearTimeout(cmT);cmT=setTimeout(commit,350)}
 function undoRedo(d){commit();const sc=scenes[act],H=role=='gm'&&sc&&hist.get(sc);if(!H)return;const j=H.i+d;if(j<0||j>=H.s.length)return;H.i=j;const st=JSON.parse(H.s[j]),oldR=JSON.stringify(fogCells(sc)),oldOn=sc.fog.on;sc.g=cleanGrid(st.g);sc.tk=(st.tk||[]).map(cleanTok).filter(Boolean);sc.ti={...H.ti[j]};sc.fog.on=st.fo?1:0;sc.fog.c=fogC(st.fc)||{};sc.fog.r='';fogTouch(sc);if(!sc.tk.some(t=>t.id===sel))sel=null;drawMap();mapUI();if(JSON.stringify(st.fc)!==oldR||sc.fog.on!==oldOn)sceneAll();else sendDelta();saveScenes()}
-function fogFlush(){const sc=scenes[act];if(!sc||(!fq.r.size&&!fq.h.size))return;fogSave(sc);const r=[...fq.r],h=[...fq.h];fq.r.clear();fq.h.clear();fogSync(r,h);saveScenes();commitSoon()}
+function fogFlush(){const sc=scenes[act];if(!sc||(!fq.r.size&&!fq.h.size))return;fogSave(sc);const r=[...fq.r],h=[...fq.h];fq.r.clear();fq.h.clear();fogSync(r,h);saveScenes();drag&&drag.fog||commitSoon()}
 function fogPaint(wx,wy){const sc=scenes[act],bits=fogBits(sc),[W,H]=WH(sc),bw=Math.ceil(W/B),bh=Math.ceil(H/B),rr=brush/2,cx=wx/B,cy=wy/B,v=fogTool=='rev'?1:0;for(let by=Math.max(0,Math.floor(cy-rr));by<=Math.min(bh-1,Math.ceil(cy+rr));by++)for(let bx=Math.max(0,Math.floor(cx-rr));bx<=Math.min(bw-1,Math.ceil(cx+rr));bx++){if(Math.hypot(bx+.5-cx,by+.5-cy)>rr+.5)continue;const i=by*bw+bx;if(bits[i]!==v){bits[i]=v;(v?fq.r:fq.h).add(i);(v?fq.h:fq.r).delete(i)}}}
 /* ---- layout: top bar, tool rail, side panel ---- */
 let tool='sel',secOpen={g:1,t:1,s:1,f:1},sideOn=true,menuOn=false;
@@ -4988,8 +4988,11 @@ const fogClip=(x,sc)=>{if(role=='gm'||!(sc.fog&&sc.fog.on))return 0;x.save();x.c
 function fogDim(x,sc,W,H){const p=new Path2D;p.rect(0,0,W,H);p.addPath(fogPath(sc));x.fillStyle='rgba(0,0,0,.62)';x.fill(p,'evenodd')}
 function fogIn(m){const f=pscene.fog;f.c=f.c||{};if(Array.isArray(m.ca))m.ca.slice(0,20000).forEach(k=>fk(k)&&(f.c[k]=1));if(Array.isArray(m.cd))m.cd.slice(0,20000).forEach(k=>fk(k)&&delete f.c[k]);fogTouch(pscene)}
 /* ---- GM: reveal or hide cells (brush or shape), then tell the players what changed ---- */
-function fogApply(sc,cells,v){const C=fogCells(sc);let n=Object.keys(C).length,ch=0;fq.k=fq.k||new Set();fogNote='';
- for(const[a,b]of cells){const k=a+','+b;if(v){if(C[k])continue;if(n>=FCAP){fogNote='Fog limit reached ('+FCAP+' revealed cells).';break}C[k]=1;n++}else{if(!C[k])continue;delete C[k];n--}fq.k.add(k);ch=1}if(ch)fogTouch(sc)}
+const SIMG=new Map();let SPQ=Promise.resolve();
+const scenesPut=()=>SPQ=SPQ.then(async()=>{try{const out=[];for(const s of scenes.slice()){let o=s;if(s&&typeof s.img=='string'&&s.img){if(SIMG.get(s.id)!==s.img){if(await dbk('put','simg:'+s.id,s.img))SIMG.set(s.id,s.img)}if(SIMG.get(s.id)===s.img)o=Object.assign({},s,{img:'@@'+s.id})}out.push(o)}await dbk('put','scenes',out)}catch(e){}});
+const scenesGet=()=>dbk('get','scenes').then(async v=>{if(!Array.isArray(v))return v;for(let i=0;i<v.length;i++){const s=v[i];if(s&&typeof s.img=='string'&&s.img.startsWith('@@')){const im=await dbk('get','simg:'+String(s.id));v[i]=Object.assign({},s,{img:typeof im=='string'?im:''});if(typeof im=='string')SIMG.set(s.id,im)}}return v});
+const FN=new WeakMap;function fogApply(sc,cells,v){const C=fogCells(sc);const _f=FN.get(sc),_p=FP.get(sc),_ok=_p&&_p.k===fv(sc)+gsig(sc.g);let n=_f&&_f.c===C&&_f.v===fv(sc)?_f.n:Object.keys(C).length,ch=0,rm=0;const add=[];fq.k=fq.k||new Set();fogNote='';
+ for(const[a,b]of cells){const k=a+','+b;if(v){if(C[k])continue;if(n>=FCAP){fogNote='Fog limit reached ('+FCAP+' revealed cells).';break}C[k]=1;n++;add.push([a,b])}else{if(!C[k])continue;delete C[k];n--;rm=1}fq.k.add(k);ch=1}if(ch){fogTouch(sc);FN.set(sc,{c:C,v:fv(sc),n});if(_ok&&!rm){for(const[a,b]of add)cellP(_p.p,sc.g,a,b);FP.set(sc,{k:fv(sc)+gsig(sc.g),p:_p.p})}}}
 fogPaint=function(wx,wy){const sc=scenes[act];fogApply(sc,tlBrush(sc,wx,wy,brush),fogTool=='rev')};
 fogFlush=function(){const sc=scenes[act];if(!sc||!fq.k||!fq.k.size)return;const ks=[...fq.k],C=fogCells(sc),bits=fogBlk(sc),[W,H]=WH(sc),bw=Math.ceil(W/B),bh=Math.ceil(H/B),bl=new Set(),ca=[],cd=[];fq.k.clear();
  for(const k of ks){(C[k]?ca:cd).push(k);const[x0,y0,x1,y1]=cellBox(sc.g,...k.split(',').map(Number));for(let j=Math.max(0,Math.floor(y0/B));j<=Math.min(bh-1,Math.floor(y1/B));j++)for(let i=Math.max(0,Math.floor(x0/B));i<=Math.min(bw-1,Math.floor(x1/B));i++)bl.add(j*bw+i)}
@@ -5168,6 +5171,8 @@ function showRejoin(t){rj.replaceChildren();const b=el('div');b.append(el('div',
  r.append(btn('Rejoin',()=>{rj.classList.remove('on');document.querySelector('nav [data-v=camp]').click();joinStart(t.code)}),btn('Not now',()=>rj.classList.remove('on')),btn('Forget',()=>{delete S.cmp;save();rj.classList.remove('on')}));b.append(r);rj.append(b);rj.classList.add('on')}
 function checkTag(){const t=S&&S.cmp;if(!t||t.banned||window.VIEW||role||sessionStorage.getItem('codexjoin')||askedFor===t.code||!/^[A-Z2-9]{8}-[A-Z2-9]{16}$/.test(t.code||'')||!/^[A-Z2-9]{16}$/.test(t.pid||''))return;askedFor=t.code;showRejoin({code:t.code,name:ST(t.name||'',60)})}
 {const _i=init;init=function(){_i();checkTag()}}
+{const _all=drawMap;let _fr=0;drawMap=function(){if(_fr)return;_fr=requestAnimationFrame(()=>{_fr=0;_all()})}}
+addEventListener('beforeunload',e=>{if(role=='gm'&&CL.key&&CL.dirty){e.preventDefault();e.returnValue=''}});
 render();
 db('get').then(v=>{if(v&&!role&&SBX.ok())hostStart(v.name,v.code,v);else{const j=sessionStorage.getItem('codexjoin');if(j&&SBX.ok())joinStart(j)}});
 })();
