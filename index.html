@@ -193,6 +193,35 @@ label input{display:block;width:100%;font-size:1.5em;border-bottom:1px solid #55
 nav .b.ic{align-self:stretch}
 #mp .b.ic{padding:0 10px}#mp .b.ic svg{width:22px;height:22px}
 .b.ic svg{display:block}
+/* map dialogs (token crop, token library), shape icons, sheet gallery */
+#mp .tov{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.8)}
+#mp .tbx{display:flex;flex-direction:column;gap:10px;padding:14px;max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto;background:#000;border:2px solid #fff;box-shadow:0 0 30px #000}
+#mp .tbx h3,#mp .tlh h3,#gal h3{margin:0;font:700 .9em 'Cinzel',serif;letter-spacing:2px;text-transform:uppercase}
+#mp .tbx canvas{width:300px;height:300px;max-width:100%;background:#111;cursor:grab;touch-action:none}
+#mp .tbx .srow{justify-content:flex-end}
+#mp .tlb{position:absolute;top:4%;left:4%;width:92%;height:90%;min-width:300px;min-height:220px;max-width:100%;max-height:100%;resize:both;overflow:hidden;z-index:30;display:flex;flex-direction:column;background:#000;border:2px solid #fff;box-shadow:0 0 40px #000}
+#mp .tlh,#gal .gh{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:2px solid #fff}
+#mp .tlh h3,#gal .gh h3{flex:1}
+#mp .tlg,#gal .gg{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;padding:12px;align-content:start}
+#mp .tlg .sub,#gal .gg .sub{grid-column:1/-1;color:#aaa}
+#mp .tlw{position:relative}
+#mp .tlc{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;background:#0a0a0a;border:1px solid #555;color:#fff;font:inherit;cursor:pointer}
+#mp .tlc:hover{border-color:#f00}
+#mp .tlc img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#111}
+#mp .tlc span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8em}
+#mp .tlx{position:absolute;top:2px;right:2px}
+#mp .zsh .b svg{width:16px;height:16px;margin-right:6px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#gal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.9)}
+#gal.on{display:flex}
+#gal .gb{display:flex;flex-direction:column;width:min(960px,94vw);max-height:90vh;background:#000;border:2px solid #fff;box-shadow:0 0 40px rgba(255,255,255,.15)}
+#gal .gg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#gal .gi{display:flex;flex-direction:column;gap:4px;padding:6px;background:#0a0a0a;border:1px solid #555;color:#fff;font:inherit;cursor:zoom-in}
+#gal .gi:hover{border-color:#f00}
+#gal .gi img{width:100%;aspect-ratio:1;object-fit:cover}
+#gal .gi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8em}
+#pf.adj+.prow #galb{display:none}
+body.ro #sheet #galb{pointer-events:auto}
+#lb img{cursor:auto}
 </style>
 </head>
 <body data-v="sheet">
@@ -223,7 +252,7 @@ nav .b.ic{align-self:stretch}
      </div>
      <div id="hpbar"><i></i></div>
     </div>
-    <div class="prow"><button class="b s" data-act="pup">Change</button><button class="b s" id="adj" data-act="adj">Crop</button><input type="range" id="zr" min="1" max="4" step=".01"></div>
+    <div class="prow"><button class="b s" data-act="pup">Change</button><button class="b s" id="adj" data-act="adj">Crop</button><button class="b s" id="galb" data-act="gal">Gallery</button><input type="range" id="zr" min="1" max="4" step=".01"></div>
    </div>
    <div class="side">
     <input class="nm" data-f="name" placeholder="Name" maxlength="50">
@@ -439,7 +468,7 @@ function applyDM(){const o=$('.ov');o&&o.classList.toggle('dm',!!S.f.dm)}
 {const _i=init;init=function(){_i();applyDM()}}
 const LB=document.createElement('div');LB.id='lb';LB.innerHTML='<img alt="">';document.body.append(LB);
 const openLB=s=>{LB.firstChild.src=s;LB.classList.add('on')},closeLB=()=>LB.classList.remove('on');
-LB.onclick=closeLB;LB.oncontextmenu=e=>{e.preventDefault();closeLB()};
+LB.ondblclick=closeLB;LB.onclick=e=>{if(e.target===LB)closeLB()};
 addEventListener('keydown',e=>{if(e.key=='Escape')closeLB()});
 let rcK=null,rcT=0,thT;
 document.addEventListener('contextmenu',e=>{
@@ -4332,7 +4361,7 @@ const shrink=(u,cb)=>{if(!u)return cb('');if(u.length<450000)return cb(u);const 
 const num=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d};
 const cleanGrid=g=>{g=g&&typeof g=='object'?g:{};return{t:['none','sq','hex'].includes(g.t)?g.t:'sq',s:num(g.s,12,600,70),ox:num(g.ox,-3000,3000,0),oy:num(g.oy,-3000,3000,0),c:/^#[0-9a-fA-F]{6}$/.test(g.c)?g.c:'#ffffff',o:num(g.o,0,1,.4),sn:(g.sn===0||g.sn===false)?0:3,ft:num(g.ft,1,1000,5)}};
 const COND=['bleed','stun','disarm','disarm2','cripple','cripple2','eye','face','nerve','brain','infect','prone','paral','sleep','fear','blind','rattle','deaf','silence','root','burn','daze','freeze','shock','exhaust','frostbite','heat','suffoc','intox'];
-const cleanTok=t=>{if(!t||typeof t!='object')return null;const id=ST(t.id,12);if(!id)return null;return{id,x:num(t.x,-500,6000,0),y:num(t.y,-500,6000,0),sz:num(t.sz,.5,TOKSZ,1),rot:num(t.rot,0,360,0),name:ST(t.name,30),slot:ST(t.slot,8),cond:(Array.isArray(t.cond)?t.cond:[]).filter(c=>COND.includes(c)).slice(0,100)}};
+const cleanTok=t=>{if(!t||typeof t!='object')return null;const id=ST(t.id,12);if(!id)return null;return{id,x:num(t.x,-500,6000,0),y:num(t.y,-500,6000,0),sz:num(t.sz,.5,TOKSZ,1),rot:num(t.rot,0,360,0),name:ST(t.name,30),slot:ST(t.slot,8),cond:(Array.isArray(t.cond)?t.cond:[]).filter(c=>COND.includes(c)).slice(0,100),...(t.dead===true||t.dead===1?{dead:1}:{})}};
 const cleanScene=s=>{if(!s||typeof s!='object')return null;const o={id:ST(s.id,12)||rnd(8),name:ST(s.name,40)||'Scene',w:num(s.w,0,4000,0),h:num(s.h,0,4000,0),img:jpeg(s.img,2600000)?s.img:'',g:cleanGrid(s.g),tk:[],ti:{},fog:{on:s.fog&&s.fog.on?1:0,r:s.fog&&typeof s.fog.r=='string'&&/^[01]{0,20000}$/.test(s.fog.r)?s.fog.r:'',c:fogC(s.fog&&s.fog.c)}};
  (Array.isArray(s.tk)?s.tk.slice(0,80):[]).forEach(t=>{const k=cleanTok(t);if(k)o.tk.push(k)});o.init=DX.cleanInit(s.init,o.tk);
  const ti=s.ti&&typeof s.ti=='object'?s.ti:{};o.tk.forEach(k=>{if(jpeg(ti[k.id],TOKMAX))o.ti[k.id]=ti[k.id]});const nt=NTX.clean(s.nt);if(nt)o.nt=nt;const tl=TLX.clean(s.tl);if(tl)o.tl=tl;return o};
@@ -4501,8 +4530,8 @@ async function leave(){if(role=='pl'&&host&&host.open){try{host.send(await seal(
 function reset(){cloudStop();exitView(1);closeMap();pscene=null;scenes=[];if(role=='pl'&&S.cmp&&!S.cmp.banned){delete S.cmp;try{save()}catch(e){}}try{peer&&peer.destroy()}catch(e){}peer=host=camp=role=null;members=new Map();cards=[];sessionStorage.removeItem('codexjoin');clearTimeout(jt);say('')}
 /* ---- viewing & editing sheets ---- */
 const bar=el('div');bar.id='vbar';document.querySelector('header .ttl').after(bar);
-function enterView(slot,sh,edit,name){if(!window.VIEW)MINE=S;window.VIEW=slot;window.VEDIT=edit;S=sh;document.body.classList.toggle('ro',!edit);init();
- bar.replaceChildren(el('span',null,(edit?'Editing: ':'Viewing (read-only): ')+(name||'Character')),btn('Back to campaign',()=>exitView()));bar.classList.add('on');document.querySelector('nav [data-v=sheet]').click()}
+function enterView(slot,sh,edit,name){const mb=mapBack;mapBack=0;if(!window.VIEW)MINE=S;window.VIEW=slot;window.VEDIT=edit;S=sh;document.body.classList.toggle('ro',!edit);init();
+ bar.replaceChildren(el('span',null,(edit?'Editing: ':'Viewing (read-only): ')+(name||'Character')),btn(mb?'Back to map':'Back to campaign',()=>{exitView(mb);if(mb)openMap()}));bar.classList.add('on');document.querySelector('nav [data-v=sheet]').click()}
 function exitView(quiet){if(!window.VIEW)return;clearTimeout(viewT);if(window.VEDIT&&role=='gm')pushEdit();if(role=='pl'&&host&&host.open)seal({t:'unview'}).then(m=>host.send(m));window.VIEW=null;window.VEDIT=false;S=MINE;document.body.classList.remove('ro');bar.classList.remove('on');init();if(!quiet)document.querySelector('nav [data-v=camp]').click()}
 window.VIEWSAVE=()=>{if(!(window.VEDIT&&role=='gm'))return;clearTimeout(viewT);viewT=setTimeout(pushEdit,700)};
 function pushEdit(){const slot=window.VIEW;for(const m of members.values())if(m.slot==slot){m.sheet=S;cardOf(S,c=>{m.card=c;bcast()});if(m.conn&&m.conn.open)out(S,async o=>m.conn.send(await seal({t:'sheet',mine:1,s:o})))}persist()}
@@ -4558,7 +4587,7 @@ async function sendSheet(){if(role=='pl'&&host&&host.open)out(mine(),async o=>ho
 async function sendShare(){sessionStorage.setItem('codexallow',JSON.stringify([...myAllow]));if(role=='pl'&&host&&host.open)host.send(await seal({t:'share',a:[...myAllow]}))}
 setInterval(()=>{if(!role||window.VIEW)return;MINE=S;const j=JSON.stringify(S,(k,v)=>k=='big'?undefined:v);if(j!==last){last=j;role=='pl'&&sendSheet()}},1500);
 /* ---- UI (all remote text is shown with textContent only) ---- */
-function card(x){const c=x.c,d=el('div','cc'+(x.on?'':' off'));d.append(el('span','dot'));d.onclick=()=>openCard(x);const im=el('img');if(c.th)im.src=c.th;d.append(im);const r=el('div');r.append(el('div','nm2',c.name||'Unnamed'),el('div','sub',[c.race,c.level&&'Lv '+c.level,x.gm&&'GM',(role=='pl'&&!x.me&&!x.can)&&'private'].filter(Boolean).join(' - ')));
+function card(x){const c=x.c,d=el('div','cc'+(x.on?'':' off'));d.append(el('span','dot'));d.onclick=()=>{mapBack=0;openCard(x)};const im=el('img');if(c.th)im.src=c.th;d.append(im);const r=el('div');r.append(el('div','nm2',c.name||'Unnamed'),el('div','sub',[c.race,c.level&&'Lv '+c.level,x.gm&&'GM',(role=='pl'&&!x.me&&!x.can)&&'private'].filter(Boolean).join(' - ')));
  const b=el('div','bar'),i=el('i'),pc=parseFloat(c.mhp)>0?Math.max(0,Math.min(100,parseFloat(c.hp)/parseFloat(c.mhp)*100)):0;i.style.width=pc+'%';if(pc<25)i.className='low';b.append(i);
  r.append(b);d.append(r);
  if(role=='gm'&&!x.gm){const g=el('div','gmb');const k=btn('Kick',e=>{e.stopPropagation();kick(x.id)});g.append(k);d.append(g)}return d}
@@ -4590,9 +4619,9 @@ function chunkBlocks(sc,list){const im=sc.img?imgOf(sc.img):null;if(sc.img&&!im)
  for(const i of list){const u=ckc.get(sc.id+kk+i+tk);u?out.push([i,u]):todo.push(i)}
  if(!todo.length)return out;
  const x0=Math.min(...todo.map(i=>i%bw))*B,y0=Math.min(...todo.map(i=>Math.floor(i/bw)))*B,w=(Math.max(...todo.map(i=>i%bw))+1)*B-x0,h=(Math.max(...todo.map(i=>Math.floor(i/bw)))+1)*B-y0,
-  c=ckv.r||(ckv.r=document.createElement('canvas'));c.width=w;c.height=h;const x=c.getContext('2d');if(!x)return null;
+  c=ckv.r||(ckv.r=document.createElement('canvas'));c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});if(!x)return null;
  x.fillStyle='#101010';x.fillRect(0,0,w,h);if(im){const sx=im.naturalWidth/W,sy=im.naturalHeight/H;x.drawImage(im,x0*sx,y0*sy,w*sx,h*sy,0,0,w,h)}
- tlBake(x,sc,x0,y0,w,h);fogMask(x,sc,x0,y0,w,h);
+ tlBake(x,sc,x0,y0,w,h);if(tlBM){tlBM=0;ckv.m=1;return null}fogMask(x,sc,x0,y0,w,h);
  const d=x.getImageData(0,0,w,h),o=ckv.o||(ckv.o=document.createElement('canvas')),ox=o.getContext('2d',{willReadFrequently:true});o.width=o.height=B;
  for(const i of todo){const X=(i%bw)*B-x0,Y=Math.floor(i/bw)*B-y0;ox.putImageData(d,-X,-Y,X,Y,B,B);const u=o.toDataURL('image/jpeg',.82);if(ckc.size>6000)ckc.clear();ckc.set(sc.id+kk+i+tk,u);out.push([i,u])}
  return out}
@@ -4604,7 +4633,7 @@ async function chunkRun(c,q){await 0;const sc=q.sc,bw=Math.ceil(WH(sc)[0]/B);let
    for(let r=ry*n;r<ry*n+n;r++)for(let k=rx*n;k<rx*n+n&&k<bw;k++)q.s.delete(r*bw+k)&&g.push(r*bw+k);
    if(scenes[act]!==sc)continue;const bits=sc.fog&&sc.fog.on?fogBits(sc):0,live=bits?g.filter(j=>bits[j]):g,t0=performance.now(),o=live.length&&chunkBlocks(sc,live),dt=performance.now()-t0;
    if(o&&o.length>n)rb=dt>60?Math.max(0,rb-1):dt<25?Math.min(sc.tl?2:3,rb+1):rb;
-   if(!o){if(live.length&&sc.img)setTimeout(()=>sendChunks(c,sc,live),400);continue}
+   if(!o){const m=ckv.m;ckv.m=0;if(live.length&&(sc.img||m))setTimeout(()=>sendChunks(c,sc,live),m?0:400);if(m)await new Promise(r=>setTimeout(r));continue}
    add.push(...o);if(add.length>=60||performance.now()-t>8){await fl();await new Promise(r=>setTimeout(r));t=performance.now()}}
   await fl();if(!q.s.size)return}}finally{q.p=null}}
 
@@ -4614,7 +4643,7 @@ async function sendDelta(){const sc=scenes[act];if(role!='gm'||!sc)return;iniSyn
 async function fogSync(rev,hid){const sc=scenes[act];if(role!='gm'||!sc)return;for(const m of members.values()){const c=m.conn;if(!c||!c.open)continue;if(hid.length)c.send(await seal({t:'fg',id:sc.id,del:hid}));if(rev.length)await sendChunks(c,sc,rev)}sendDelta()}
 const changed=()=>{drawMap();sendDelta();saveScenes();commitSoon()};
 function gmMove(mem,m){const sc=scenes[act],t=sc&&sc.tk.find(x=>x.id===ST(m.id,12));if(!t||!t.slot||t.slot!==mem.slot)return;const[W,H]=WH(sc),[x,y]=snapPt(sc.g,num(m.x,0,W-.01,t.x),num(m.y,0,H-.01,t.y));t.x=Math.max(0,Math.min(W,x));t.y=Math.max(0,Math.min(H,y));changed()}
-function gmAdd(mem){const sc=scenes[act];if(!sc||!mem.card||sc.tk.some(t=>t.slot===mem.slot))return;const[W,H]=WH(sc),id=rnd(8);sc.tk.push({id,x:W/2,y:H/2,sz:1,rot:0,name:mem.card.name||'Unnamed',slot:mem.slot,cond:[]});if(mem.card.th)sc.ti[id]=mem.card.th;changed()}
+function gmAdd(mem){const sc=scenes[act];if(!sc||!mem.card||sc.tk.some(t=>t.slot===mem.slot))return;const[W,H]=WH(sc),id=rnd(8);sc.tk.push({id,x:W/2,y:H/2,sz:1,rot:0,name:mem.card.name||'Unnamed',slot:mem.slot,cond:[]});changed();charPic(mem.slot,mem.card.th,sc,u=>{if(sc.tk.some(k=>k.id===id)){sc.ti[id]=u;changed()}})}
 const P2=a=>Array.isArray(a)&&a.length==2?[num(a[0],-500,6000,0),num(a[1],-500,6000,0)]:null;
 async function bcastMap(o,except){const m=await seal(o);for(const x of members.values())if(x.conn&&x.conn.open&&x.conn!==except)x.conn.send(m)}
 function remote(o){const s=ST(o.s,8);if(o.t=='mr'){if(o.x)delete rem[s];else{const a=P2(o.a),b=P2(o.b);if(a&&b)rem[s]={a,b,n:ST(o.n,30),t:Date.now()}}}else{const q=P2(o.p);if(q){pings.push({x:q[0],y:q[1],t:Date.now(),c:hue(s),n:ST(o.n,30)});if(pings.length>20)pings.shift()}}animKick()}
@@ -4641,8 +4670,8 @@ function tokImg(im,sc){const m=Math.min(im.naturalWidth,im.naturalHeight),used=O
  return u}
 
 const sf=mkF('.json,application/json',f=>{const r=new FileReader();r.onload=()=>{try{const s=cleanScene(JSON.parse(r.result).scene);if(s){s.id=rnd(8);scenes.push(s);act=scenes.length-1;fit();mapUI();drawMap();sceneAll();saveScenes()}}catch(e){}};r.readAsText(f)});
-function addImgTok(f,wx,wy){const sc=scenes[act];if(!sc)return;toImg(f,im=>{const[W,H]=WH(sc),id=rnd(8);sc.tk.push({id,x:wx??W/2,y:wy??H/2,sz:1,rot:0,name:ST(f.name.replace(/\.[^.]+$/,''),30),slot:'',cond:[]});sc.ti[id]=tokImg(im,sc);sel=id;mapUI();changed()})}
-function addCharTok(id){const sc=scenes[act],c=cards.find(x=>x.id===id);if(!sc||!c)return;const[W,H]=WH(sc),t=rnd(8);sc.tk.push({id:t,x:W/2,y:H/2,sz:1,rot:0,name:c.c.name||'Unnamed',slot:id,cond:[]});if(c.c.th)sc.ti[t]=c.c.th;changed()}
+function addImgTok(f,wx,wy){const sc=scenes[act];if(!sc)return;toImg(f,im0=>cropPick(im0,im=>{const[W,H]=WH(sc),id=rnd(8);sc.tk.push({id,x:wx??W/2,y:wy??H/2,sz:1,rot:0,name:ST(f.name.replace(/\.[^.]+$/,''),30),slot:'',cond:[]});sc.ti[id]=tokImg(im,sc);sel=id;mapUI();changed()}))}
+function addCharTok(id){const sc=scenes[act],c=cards.find(x=>x.id===id);if(!sc||!c)return;const[W,H]=WH(sc),t=rnd(8);sc.tk.push({id:t,x:W/2,y:H/2,sz:1,rot:0,name:c.c.name||'Unnamed',slot:id,cond:[]});changed();charPic(id,c.c.th,sc,u=>{if(sc.tk.some(k=>k.id===t)){sc.ti[t]=u;changed()}})}
 function newScene(){scenes.push({id:rnd(8),name:'Scene '+(scenes.length+1),w:0,h:0,img:'',g:{t:'sq',s:70,ox:0,oy:0,c:'#ffffff',o:.4,sn:3,ft:5},tk:[],ti:{},fog:{on:0,r:''}});act=scenes.length-1;sel=null;mapUI();fit();drawMap();sceneAll();saveScenes()}
 function delScene(){if(!scenes.length||!confirm('Delete this scene?'))return;scenes.splice(act,1);act=Math.max(0,act-1);sel=null;fit();mapUI();drawMap();sceneAll();saveScenes()}
 function renameScene(){const sc=scenes[act],n=sc&&prompt('Scene name',sc.name);if(n){sc.name=ST(n,40)||sc.name;mapUI();saveScenes()}}
@@ -4706,7 +4735,7 @@ function mapUI(){const gm=role=='gm',sc=curScene();mtb.replaceChildren();rail.re
   const mm=ib('⋯','Scene menu',()=>{menuOn=!menuOn;mapUI()});mm.classList.add('mmb');mtb.append(sl,ib('＋','New scene',newScene),mm);
   if(menuOn){const m=el('div','mmenu');[['Rename scene',renameScene],['Delete scene',delScene],['Load map image',()=>mf.click()],['Save scene file',exportScene],['Open scene file',()=>sf.click()]].forEach(([t,f])=>m.append(btn(t,()=>{menuOn=false;mapUI();f()})));mtb.append(m)}}
  else mtb.append(el('span','sub',sc?sc.name:'No map has been shared yet'));
- mtb.append(el('span','sp'),...dxTop());
+ mtb.append(el('span','sp'),namesBtn(),...dxTop());
  if(!gm&&sc&&mySlot&&!sc.tk.some(t=>t.slot&&t.slot===mySlot))mtb.append(btn('Place my token',()=>seal({t:'ta'}).then(m=>host&&host.open&&host.send(m))));
  if(gm)mtb.append(ib('↶','Undo (Ctrl+Z)',()=>undoRedo(-1)),ib('↷','Redo (Ctrl+Y)',()=>undoRedo(1)));
  mtb.append(ib('⤢','Fit map to screen',()=>{fit();drawMap()}));if(gm)mtb.append(ib('☰','Show or hide the side panel',()=>{sideOn=!sideOn;mapUI();fit();drawMap()}));
@@ -4717,11 +4746,11 @@ function mapUI(){const gm=role=='gm',sc=curScene();mtb.replaceChildren();rail.re
  sec('g','Grid',b=>{const gt=el('select');[['none','No grid'],['sq','Square'],['hex','Hex']].forEach(([v,t])=>{const o=el('option',null,t);o.value=v;gt.append(o)});gt.value=g.t;gt.onchange=()=>{g.t=gt.value;changed()};
   const up=k=>i=>{g[k]=k=='c'?i.value:k=='o'?+i.value:+i.value||0;if(k=='s')g.s=Math.max(12,g.s);if(k=='ft')g.ft=Math.max(1,g.ft);changed()};
   b.append(srow(lab('Type',gt),lab('Cell',inp('number',g.s,up('s'),'64px'))),srow(lab('Offset X',inp('number',g.ox,up('ox'),'64px')),lab('Y',inp('number',g.oy,up('oy'),'64px'))),srow(lab('Colour',inp('color',g.c,up('c'))),lab('Opacity',inp('range',g.o,up('o'),null,0,1,.05))),srow(lab('Ft per cell',inp('number',g.ft,up('ft'),'64px'))),el('div','sub','Tokens snap to the nearest centre or corner. Hold Alt to place freely.'))});
- sec('t','Tokens',b=>{csEl=el('select');hintEl=el('div','sub','Right-click a token to select it. Drop an image on the map to add a token.');fillChars();libSel=el('select');lib.forEach((e,i)=>{const o=el('option',null,e.n||'Token');o.value=i;libSel.append(o)});
-  b.append(lab('Character',csEl),btn('Add character token',()=>{if(!csEl.value)hintEl.textContent=cards.length?'Pick a character from the list first.':'No characters in the party yet. They appear once players join.';else{addCharTok(csEl.value);hintEl.textContent='Right-click a token to select it. Drop an image on the map to add a token.'}}),btn('Add image token',()=>tf.click()),hintEl,lab('Library',libSel),srow(btn('Add from library',()=>{const e=lib[+libSel.value];if(!e)return;const[W,H]=WH(sc),id=rnd(8);sc.tk.push({id,x:W/2,y:H/2,sz:e.sz,rot:0,name:e.n,slot:'',cond:[]});sc.ti[id]=e.img;sel=id;mapUI();changed()}),btn('Remove',()=>{if(libSel.value!==''&&lib[+libSel.value]){lib.splice(+libSel.value,1);saveLib();mapUI()}})))});
+ sec('t','Tokens',b=>{csEl=el('select');hintEl=el('div','sub','Right-click a token to select it. Drop an image on the map to add a token.');fillChars();
+  b.append(lab('Character',csEl),btn('Add character token',()=>{if(!csEl.value)hintEl.textContent=cards.length?'Pick a character from the list first.':'No characters in the party yet. They appear once players join.';else{addCharTok(csEl.value);hintEl.textContent='Right-click a token to select it. Drop an image on the map to add a token.'}}),btn('Add image token',()=>tf.click()),hintEl,btn('Token library',libOpen))});
  const t=sel&&sc.tk.find(x=>x.id===sel);
  if(t)sec('s','Selected token',b=>{const sz=el('select');[.5,1,1.5,2,3,4,5,6,8,10,12,16,20].forEach(v=>{const o=el('option',null,v+' cell'+(v==1?'':'s'));o.value=v;sz.append(o)});sz.value=t.sz;sz.onchange=()=>{t.sz=+sz.value;changed()};
-  b.append(lab('Name',inp('text',t.name,i=>{t.name=ST(i.value,30);changed()},'160px')),srow(lab('Size',sz),lab('Rotate',inp('range',t.rot,i=>{t.rot=+i.value;changed()},null,0,360,1))),srow(btn('Save to library',()=>{if(sc.ti[t.id]&&lib.length<200){lib.push({n:t.name,sz:t.sz,img:sc.ti[t.id]});saveLib();mapUI()}}),btn('Delete token',()=>{sc.tk=sc.tk.filter(x=>x.id!==t.id);delete sc.ti[t.id];sel=null;mapUI();changed()})));
+  b.append(lab('Name',inp('text',t.name,i=>{t.name=ST(i.value,30);changed()},'160px')),srow(lab('Size',sz),lab('Rotate',inp('range',t.rot,i=>{t.rot=+i.value;changed()},null,0,360,1))),srow(btn('Save to library',()=>{if(sc.ti[t.id]&&lib.length<200){lib.push({n:t.name,sz:t.sz,img:sc.ti[t.id]});saveLib();mapUI()}}),btn(t.dead?'Revive':'Mark dead',()=>{t.dead=t.dead?0:1;mapUI();changed()}),btn('Delete token',()=>{sc.tk=sc.tk.filter(x=>x.id!==t.id);delete sc.ti[t.id];sel=null;mapUI();changed()})));
   b.append(el('div','sub','Click a condition to add one. Use - to remove one. Up to 100 per token.'));
   ['Wounds','Conditions'].forEach(grp=>{b.append(el('div','sub',grp));const c=el('div','chips');CDEF.filter(d=>d[4]==grp).forEach(([id,nm,gl,co,,ds])=>{const w=el('span','cw'),ch=el('button','chip'),mn=el('button','cm','-'),ic=el('span','ci'),ct=el('span','cn2');ic.innerHTML=icoSvg(id,co);ch.append(ic,el('span',null,nm),ct);ch.title=ds;mn.title='Remove one';
    const upd=()=>{const n=t.cond.filter(x=>x===id).length;ch.classList.toggle('on',n>0);ct.textContent=n>1?'x'+n:'';mn.style.display=n?'':'none'};
@@ -4734,14 +4763,14 @@ function openMap(){mapOpen=true;mp.classList.add('on');mapUI();fit();drawMap()}
 function closeMap(){hideInfo();mapOpen=false;mp.classList.remove('on')}
 function drawMap(){if(!mapOpen)return;const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
  const x=cv.getContext&&cv.getContext('2d');if(!x)return;x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#050505';x.fillRect(0,0,w,h);const sc=curScene();if(!sc){x.fillStyle='#777';x.font='16px serif';x.textAlign='center';x.fillText(role=='gm'?'Create a scene to begin':'The GM has not shared a map yet',w/2,h/2);return}
- const[W,H]=WH(sc),fogOn=sc.fog&&sc.fog.on,g=sc.g,now=Date.now();x.setTransform(dpr*view.k,0,0,dpr*view.k,dpr*view.x,dpr*view.y);x.fillStyle='#101010';x.fillRect(0,0,W,H);
+ const[W,H]=WH(sc),fogOn=sc.fog&&sc.fog.on,g=sc.g,now=Date.now();x.setTransform(dpr*view.k,0,0,dpr*view.k,dpr*view.x,dpr*view.y);const EX=edgeOf(sc);x.fillStyle='#101010';x.fillRect(EX[0],EX[1],EX[2]-EX[0],EX[3]-EX[1]);
  if(fogOn&&role!='gm'){x.fillStyle='#000';x.fillRect(0,0,W,H);const bw=Math.ceil(W/B);pfog.forEach((im,i)=>{if(im.complete&&im.naturalWidth)x.drawImage(im,(i%bw)*B,Math.floor(i/bw)*B,B,B)})}else{const im=imgOf(sc.img);if(im)x.drawImage(im,0,0,W,H)}
  drawTiles(x,sc,W,H);const fgc=fogClip(x,sc);if(g.t!='none'){x.globalAlpha=g.o;x.strokeStyle=g.c;x.lineWidth=1/view.k;x.beginPath();const s=g.s;
-  if(g.t=='sq'){for(let a=((g.ox%s)+s)%s;a<=W;a+=s){x.moveTo(a,0);x.lineTo(a,H)}for(let b=((g.oy%s)+s)%s;b<=H;b+=s){x.moveTo(0,b);x.lineTo(W,b)}}
+  if(g.t=='sq'){for(let a=EX[0];a<=EX[2]+1e-6;a+=s){x.moveTo(a,EX[1]);x.lineTo(a,EX[3])}for(let b=EX[1];b<=EX[3]+1e-6;b+=s){x.moveTo(EX[0],b);x.lineTo(EX[2],b)}}
   else{const R=s/SQ3,r0=Math.floor(-g.oy/(1.5*R))-1,r1=Math.ceil((H-g.oy)/(1.5*R))+1;for(let r=r0;r<=r1;r++){const q0=Math.floor(-g.ox/s-r/2)-1,q1=Math.ceil((W-g.ox)/s-r/2)+1;for(let q=q0;q<=q1;q++){const cx=g.ox+s*(q+r/2),cy=g.oy+1.5*R*r;for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30),px=cx+R*Math.cos(a),py=cy+R*Math.sin(a);i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath()}}}
   x.stroke();x.globalAlpha=1}
  fgc&&x.restore();if(fogOn&&role=='gm')fogDim(x,sc,W,H);
- drawNight(x,sc,W,H);const ruler=(ln,col,nm)=>{const n=gridSteps(g,ln.a,ln.b),f=Math.round(n*g.ft*10)/10,tx=(ln.a[0]+ln.b[0])/2,ty=(ln.a[1]+ln.b[1])/2;x.strokeStyle=col;x.lineWidth=3/view.k;x.beginPath();x.moveTo(...ln.a);x.lineTo(...ln.b);x.stroke();x.fillStyle=col;[ln.a,ln.b].forEach(p=>{x.beginPath();x.arc(p[0],p[1],5/view.k,0,7);x.fill()});const txt=(nm?nm+': ':'')+(Math.round(n*10)/10)+' cells · '+f+' ft';x.font='bold '+(15/view.k)+'px Cinzel,serif';x.textAlign='center';x.lineWidth=4/view.k;x.strokeStyle='#000';x.strokeText(txt,tx,ty-10/view.k);x.fillStyle='#fff';x.fillText(txt,tx,ty-10/view.k)};
+ drawNight(x,sc,W,H);edgeNight(x,sc,W,H);const ruler=(ln,col,nm)=>{const n=gridSteps(g,ln.a,ln.b),f=Math.round(n*g.ft*10)/10,tx=(ln.a[0]+ln.b[0])/2,ty=(ln.a[1]+ln.b[1])/2;x.strokeStyle=col;x.lineWidth=3/view.k;x.beginPath();x.moveTo(...ln.a);x.lineTo(...ln.b);x.stroke();x.fillStyle=col;[ln.a,ln.b].forEach(p=>{x.beginPath();x.arc(p[0],p[1],5/view.k,0,7);x.fill()});const txt=(nm?nm+': ':'')+(Math.round(n*10)/10)+' cells · '+f+' ft';x.font='bold '+(15/view.k)+'px Cinzel,serif';x.textAlign='center';x.lineWidth=4/view.k;x.strokeStyle='#000';x.strokeText(txt,tx,ty-10/view.k);x.fillStyle='#fff';x.fillText(txt,tx,ty-10/view.k)};
  for(const k in rem)ruler(rem[k],hue(k),rem[k].n);if(mline)ruler(mline,'#ff3030','');
  sc.tk.forEach(t=>drawTok(x,sc,t,g));
  iniDraw(x,sc);pings.forEach(p=>{const a=(now-p.t)/2500;if(a>=1)return;x.globalAlpha=1-a;x.strokeStyle=p.c;x.lineWidth=4/view.k;x.beginPath();x.arc(p.x,p.y,(8+a*70)/view.k,0,7);x.stroke();x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,5/view.k,0,7);x.fill();if(p.n){x.font='bold '+(14/view.k)+'px Cinzel,serif';x.textAlign='center';x.lineWidth=3/view.k;x.strokeStyle='#000';x.strokeText(p.n,p.x,p.y-18/view.k);x.fillStyle='#fff';x.fillText(p.n,p.x,p.y-18/view.k)}x.globalAlpha=1})}
@@ -4752,12 +4781,12 @@ function drawTok(x,sc,t,g){
  const d=t.sz*g.s*.9,r=d/2,c=t.slot&&cards.find(k=>k.id===t.slot),bar=c&&parseFloat(c.c.mhp)>0,bh=Math.min(Math.max(4,d/12),8/view.k),on=t.id===sel,lw=r*.1;
  const pill=(px,py,w,h)=>{x.beginPath();x.roundRect?x.roundRect(px,py,w,h,h/2):x.rect(px,py,w,h)},ring=(rr,col,w)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.arc(0,0,rr,0,7);x.stroke()};
  x.save();x.translate(t.x,t.y);x.imageSmoothingQuality='high';
- x.save();x.rotate(t.rot*Math.PI/180);x.beginPath();x.arc(0,0,r,0,7);x.closePath();x.save();x.clip();const ti=imgOf(sc.ti[t.id]);
+ x.save();x.rotate((t.rot+(t.dead?90:0))*Math.PI/180);x.beginPath();x.arc(0,0,r,0,7);x.closePath();x.save();x.clip();const ti=imgOf(sc.ti[t.id]);
  let gr;if(ti)x.drawImage(ti,-r,-r,d,d);else{gr=x.createRadialGradient(0,-r*.35,r*.1,0,0,r);gr.addColorStop(0,'#404040');gr.addColorStop(1,'#0c0c0c');x.fillStyle=gr;x.fill()}
  gr=x.createRadialGradient(0,0,r*.55,0,0,r);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.5)');x.fillStyle=gr;x.fillRect(-r,-r,d,d);x.restore();x.restore();
  if(!ti&&t.name){x.font='bold '+r*.9+'px Cinzel,serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(255,255,255,.85)';x.fillText(String(t.name).trim().charAt(0).toUpperCase(),0,r*.06);x.textBaseline='alphabetic'}
  // ring: black halo, white (red when selected) band, a black groove and a faint highlight inside, four diamond studs (shadowBlur ignores the transform, hence the scale factor)
- ring(r,'rgba(0,0,0,.8)',lw*1.8);
+ if(t.dead)drawDead(x,r);ring(r,'rgba(0,0,0,.8)',lw*1.8);
  if(on){x.shadowColor='#f00';x.shadowBlur=lw*3*x.getTransform().a}
  ring(r,on?'#f22':'#fff',lw);x.shadowBlur=0;
  ring(r-lw*.8,'#000',lw*.3);ring(r-lw*1.15,on?'rgba(255,140,140,.6)':'rgba(255,255,255,.4)',lw*.14);
@@ -4773,7 +4802,7 @@ function drawTok(x,sc,t,g){
   if(id.endsWith('2')){x.lineWidth=tw*.8;x.beginPath();x.arc(bx,by,bs+tw*2.4,0,7);x.stroke()}
   const im=icoImg(id);if(im)x.drawImage(im,bx-bs*.78,by-bs*.78,bs*1.56,bs*1.56);
   if(cn[id]>1){x.fillStyle='#e22';x.beginPath();x.arc(bx+bs*.78,by+bs*.78,bs*.56,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=tw*.9;x.stroke();x.fillStyle='#fff';x.font='bold '+bs*.85+'px sans-serif';x.textAlign='center';x.fillText(cn[id],bx+bs*.78,by+bs*1.08)}});
- if(t.name){const fs=Math.min(Math.max(11,d/5),16/view.k),y=-r*1.34-fs*.35;x.font='bold '+fs+'px Cinzel,serif';x.textAlign='center';const w=x.measureText(t.name).width+fs*.9;
+ if(t.name&&tokNames){const fs=Math.min(Math.max(11,d/5),16/view.k),y=-r*1.34-fs*.35;x.font='bold '+fs+'px Cinzel,serif';x.textAlign='center';const w=x.measureText(t.name).width+fs*.9;
   pill(-w/2,y-fs*.95,w,fs*1.3);x.fillStyle='rgba(0,0,0,.74)';x.fill();x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=fs/14;x.stroke();x.fillStyle='#fff';x.fillText(t.name,0,y)}
  x.restore()}
 /* the popup shown when a token is clicked: scrolls instead of leaving the screen */
@@ -4781,7 +4810,7 @@ function showInfo(t,e){const c=t.slot&&cards.find(k=>k.id===t.slot);ti2.replaceC
  if(c&&parseFloat(c.c.mhp)>0){const hb=el('div','hb'),i=el('i');i.style.width=Math.max(0,Math.min(100,parseFloat(c.c.hp)/parseFloat(c.c.mhp)*100))+'%';hb.append(i);ti2.append(hb)}
  const cn={};(t.cond||[]).forEach(id=>cn[id]=(cn[id]||0)+1);const ids=Object.keys(cn).filter(id=>CDEF.some(z=>z[0]===id));if(!ids.length)ti2.append(el('div','sub','No conditions.'));
  ids.forEach(id=>{const df=CDEF.find(z=>z[0]===id),r=el('div','cr'),ic=el('span','ci'),tx=el('div');ic.innerHTML=icoSvg(id,df[3]);tx.append(el('b',null,df[1]+(cn[id]>1?' x'+cn[id]:'')),el('div','sub',df[5]));r.append(ic,tx);ti2.append(r)});
- if(c)ti2.append(btn('Open sheet',()=>{hideInfo();closeMap();openCard(c)}));
+ if(c)ti2.append(btn('Open sheet',()=>{hideInfo();closeMap();mapBack=1;openCard(c)}));
  const bb=mp.getBoundingClientRect();ti2.style.maxHeight=(bb.height-8)+'px';ti2.classList.add('on');ti2.scrollTop=0;const w=ti2.offsetWidth,h=ti2.offsetHeight;
  ti2.style.left=Math.max(4,Math.min(e.clientX-bb.left+14,bb.width-w-4))+'px';ti2.style.top=Math.max(4,Math.min(e.clientY-bb.top+14,bb.height-h-4))+'px'}
 
@@ -4832,7 +4861,9 @@ let tlMk=null,tlTmp=null;
 const tlMasks=()=>tlMk||(tlMk=Array.from({length:8},(_,k)=>{const P=TLX.P,c=document.createElement('canvas');c.width=c.height=P;const x=c.getContext('2d'),im=x.createImageData(P,P),d=im.data;for(let y=0;y<P;y++)for(let X=0;X<P;X++){const e=k<4?[y,P-1-X,P-1-y,X][k]:Math.hypot(k==5||k==6?P-1-X:X,k>5?P-1-y:y),al=k<4?(k%2?y:X):(X+y),w=P*.17,end=k<4?Math.min(1,Math.min(al,P-al)/12):1,q=e-w*(1+end*(TLX.fb(X*.11+k*31,y*.11+k*17,3)-.5)*2.1);d[(y*P+X)*4+3]=Math.max(0,Math.min(1,.5-q*.3))*255}x.putImageData(im,0,0);return c}));
 function tlSpill(x,src,a,b,k,s,cut){const P=TLX.P;if(!tlTmp){tlTmp=document.createElement('canvas');tlTmp.width=tlTmp.height=P}const u=tlTmp.getContext('2d');u.globalCompositeOperation='copy';u.drawImage(src,wrapC(a),wrapC(b),P,P,0,0,P,P);u.globalCompositeOperation=cut?'destination-out':'destination-in';for(const i of cut?k:[k])u.drawImage(tlMasks()[i],0,0);x.drawImage(tlTmp,-s/2-.5,-s/2-.5,s+1,s+1)}
 /* k: picture key. A frame never builds art: a missing picture is queued and drawn when it is ready */
-const tlPic=k=>{if(!tlSync&&!TLX.have(k)){tlMiss(k);return null}return TLX.make(k)};
+/* baking a block for a player makes missing pictures right here (tlSync), for about 30 ms after the first one; then tlBM is set, the bake gives up and is tried again, so one call never runs for long */
+let tlBM=0,tlDL=0;
+const tlPic=k=>{if(TLX.have(k))return TLX.make(k);if(!tlSync){tlMissed=1;tlMiss(k);return null}if(performance.now()>tlDL){tlBM=1;return null}const p=TLX.make(k);tlDL=Math.min(tlDL,performance.now()+30);return p};
 function drawCell(x,g,l,a,b,v,M={}){const d=TLX.dec(v),t=TLX.T[d.id-1];if(!t||t.o.gone)return;const m=tlJoin(g,M,a,b,v),p=tlPic(TLX.key(v,m));if(!p)return;const s=g.s,hex=g.t=='hex',[cx,cy]=ctr(g,a,b),P=TLX.P;x.save();x.translate(cx,cy);
  if(t.t=='m'){const z=s*(t.o.sz||1)*(t.o.fit?1:SCV[d.sv]);x.drawImage(p.cv,d.ox*s+p.x*z,d.oy*s+p.y*z,p.w*z,p.h*z)}
  else if(hex){hexPath(x,s/SQ3*1.03);x.clip();const z=2*s/SQ3*1.05,ox=wrapC(a),oy=wrapC(b);if(t.t=='w'){x.drawImage(p.cv,ox,oy,P,P,-z/2,-z/2,z,z);const w=(i,j)=>tlTy(M[i+','+j])?.t=='w';if(!w(a,b+1)&&!w(a-1,b+1))/* the front shows only where both cells below are open */x.drawImage(p.face,ox,0,P,p.face.height,-z/2,z/2-z*TLX.WF,z,z*TLX.WF)}else x.drawImage(p.cv,ox,oy,P,P,-z/2,-z/2,z,z)}
@@ -4853,17 +4884,21 @@ function drawWall(x,p,a,b,m,s,o){const h=s/2,P=TLX.P,ox=wrapC(a),oy=wrapC(b),f=m
 /* draws every tile that touches the region (clipped to it) and returns how many it drew */
 function tlRegion(x,sc,rx,ry,rw,rh){const t=sc.tl;if(!t)return 0;const g=sc.g,s=g.s;let n=0;x.save();x.beginPath();x.rect(rx,ry,rw,rh);x.clip();
  for(const l of'goz'){const M=t[l],[L,U,Rt,D]=REACH[l],cs=cellsIn(g,rx-Rt*s,ry-D*s,rx+rw+L*s,ry+rh+U*s);for(const[a,b]of cs){const v=M[a+','+b];if(v){drawCell(x,g,l,a,b,v,M);n++}}}x.restore();return n}
-function tlBake(x,sc,x0,y0,w,h){if(!sc.tl)return;x.save();x.imageSmoothingQuality='high';x.translate(-x0,-y0);tlSync=1;tlRegion(x,sc,x0,y0,w,h);tlSync=0;x.restore()}
+function tlBake(x,sc,x0,y0,w,h){if(!sc.tl)return;tlDL=Infinity;tlBM=0;x.save();x.imageSmoothingQuality='high';x.translate(-x0,-y0);tlSync=1;tlRegion(x,sc,x0,y0,w,h);tlSync=0;x.restore()}
 /* ---- cache: 512 px world chunks on offscreen canvases; a changed cell only repaints its own area ---- */
 function tcs(sc){const sig=gsig(sc.g);let st=TS.get(sc);if(!st||st.tl!==sc.tl||st.sig!==sig){st={tl:sc.tl,sig,ch:new Map()};TS.set(sc,st);if(!TGS.has(sc))TGS.set(sc,sig)}return st}
-function tchunk(st,sc,cx,cy,q){const k=cx+','+cy;let c=st.ch.get(k);if(c)st.ch.delete(k);else{c={cv:null,dr:[cx*CW,cy*CW,cx*CW+CW,cy*CW+CW],full:1};if(st.ch.size>=64)st.ch.delete(st.ch.keys().next().value)}st.ch.set(k,c);
- if(c.dr){const z=Math.ceil(CW*q);if(!c.cv){c.cv=document.createElement('canvas');c.cv.width=c.cv.height=z}const u=c.cv.getContext('2d'),f=c.cv.width/CW,/* whole pixels only: a half-covered edge leaves a visible seam */d=c.dr.map((v,i)=>{const o=(i%2?cy:cx)*CW;return(i<2?Math.floor:Math.ceil)((v-o)*f)/f+o});u.setTransform(f,0,0,f,-cx*CW*f,-cy*CW*f);u.imageSmoothingQuality='high';u.clearRect(d[0],d[1],d[2]-d[0],d[3]-d[1]);const n=tlRegion(u,sc,d[0],d[1],d[2]-d[0],d[3]-d[1]);if(c.full&&!n)c.cv=null;c.full=0;c.dr=null}return c}
+let tlMissed=0,tlPS=0,tlWC=0,tlWE=0,tlBusy=0;
+function tchunk(st,cx,cy,cap){const k=cx+','+cy;let c=st.ch.get(k);if(c)st.ch.delete(k);else{c={cv:null,x:cx,y:cy,dr:[cx*CW,cy*CW,cx*CW+CW,cy*CW+CW],full:1};if(st.ch.size>=cap)st.ch.delete(st.ch.keys().next().value)}st.ch.set(k,c);return c}
+/* repaints the dirty part of a chunk; c.miss: a picture was still missing, so it is painted again when pictures arrive */
+function tpaint(c,sc,q){const cx=c.x,cy=c.y;tlMissed=0;{const z=Math.ceil(CW*q);if(!c.cv){c.cv=document.createElement('canvas');c.cv.width=c.cv.height=z}const u=c.cv.getContext('2d'),f=c.cv.width/CW,/* whole pixels only: a half-covered edge leaves a visible seam */d=c.dr.map((v,i)=>{const o=(i%2?cy:cx)*CW;return(i<2?Math.floor:Math.ceil)((v-o)*f)/f+o});u.setTransform(f,0,0,f,-cx*CW*f,-cy*CW*f);u.imageSmoothingQuality='high';u.clearRect(d[0],d[1],d[2]-d[0],d[3]-d[1]);const n=tlRegion(u,sc,d[0],d[1],d[2]-d[0],d[3]-d[1]);if(c.full&&!n)c.cv=null;c.full=0;c.dr=null;c.miss=tlMissed}}
 /* a changed cell also changes how its neighbours join, so one more cell is repainted round it */
 const tlBox=(g,l,a,b)=>{const[cx,cy]=ctr(g,a,b),s=g.s,q=REACH[l].map((v,i)=>(v+(l=='o'&&i==3?.6:1))*s);return[cx-q[0],cy-q[1],cx+q[2],cy+q[3]]};
 function tlDirty(sc,l,a,b){const st=TS.get(sc);if(!st)return;const[x0,y0,x1,y1]=tlBox(sc.g,l,a,b);
  for(let j=Math.floor(y0/CW);j<=Math.floor(y1/CW);j++)for(let i=Math.floor(x0/CW);i<=Math.floor(x1/CW);i++){const c=st.ch.get(i+','+j);if(!c)continue;const d=c.dr;c.dr=d?[Math.min(d[0],x0),Math.min(d[1],y0),Math.max(d[2],x1),Math.max(d[3],y1)]:[x0,y0,x1,y1]}}
-function drawTiles(x,sc,W,H){if(!sc.tl)return;const st=tcs(sc),k=view.k,dpr=window.devicePixelRatio||1,q=Math.min(1,96/sc.g.s),vx=-view.x/k,vy=-view.y/k,e=.5/(k*dpr);x.save();x.beginPath();x.rect(0,0,W,H);x.clip();
- for(let j=Math.max(0,Math.floor(vy/CW));j<=Math.min(Math.floor(H/CW),Math.floor((vy+cv.clientHeight/k)/CW));j++)for(let i=Math.max(0,Math.floor(vx/CW));i<=Math.min(Math.floor(W/CW),Math.floor((vx+cv.clientWidth/k)/CW));i++){const c=tchunk(st,sc,i,j,q);if(c.cv)x.drawImage(c.cv,i*CW-e,j*CW-e,CW+2*e,CW+2*e)}x.restore()}
+/* Chunks are repainted for about 12 ms per frame (at least one); the rest follow in the next frames, so a big change never freezes the page. The map is shown out to whole cells (edgeOf) */
+function drawTiles(x,sc,W,H){if(!sc.tl)return;const st=tcs(sc),k=view.k,dpr=window.devicePixelRatio||1,q=Math.min(1,96/sc.g.s),vx=-view.x/k,vy=-view.y/k,e=.5/(k*dpr),[X0,Y0,X1,Y1]=edgeOf(sc),
+ i0=Math.max(Math.floor(X0/CW),Math.floor(vx/CW)),i1=Math.min(Math.floor(X1/CW),Math.floor((vx+cv.clientWidth/k)/CW)),j0=Math.max(Math.floor(Y0/CW),Math.floor(vy/CW)),j1=Math.min(Math.floor(Y1/CW),Math.floor((vy+cv.clientHeight/k)/CW)),cap=Math.max(64,(i1-i0+1)*(j1-j0+1)),t0=performance.now();let more=0,did=0;x.save();x.beginPath();x.rect(X0,Y0,X1-X0,Y1-Y0);x.clip();
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const c=tchunk(st,i,j,cap);if(c.dr){if(!did||performance.now()-t0<12){tpaint(c,sc,q);did=1}else more=1}if(c.cv)x.drawImage(c.cv,i*CW-e,j*CW-e,CW+2*e,CW+2*e)}x.restore();const t1=performance.now();tlPS+=t1-t0;tlBusy=more;if(!more&&did){tlWC=tlPS;tlWE=t1}more&&drawMap()}
 /* ---- editing ---- */
 const inScene=(sc,a,b)=>{const[W,H]=WH(sc),g=sc.g,[x,y]=ctr(g,a,b),w=g.s/2,h=g.t=='hex'?g.s/SQ3:g.s/2;return x+w>0&&x-w<W&&y+h>0&&y-h<H};
 function tlBrush(sc,wx,wy,n){const g=sc.g,s=g.s,hex=g.t=='hex',[a0,b0]=hex?hexOf(g,wx,wy):[Math.floor((wx-g.ox)/s),Math.floor((wy-g.oy)/s)],o=[];
@@ -4901,9 +4936,9 @@ function tlIn(m){const sc=pscene;if(!sc||ST(m.id,12)!==sc.id||(sc.fog&&sc.fog.on
  const _sd=sendDelta;sendDelta=function(){const p=_sd(),sc=scenes[act];if(role=='gm'&&sc&&sc.tl&&TGS.has(sc)&&TGS.get(sc)!==gsig(sc.g)){TGS.set(sc,gsig(sc.g));TK.set(sc,++tvc);if(sc.fog&&sc.fog.on){clearTimeout(tlGT);tlGT=setTimeout(sceneAll,500)}}return p};
  const _op=onPL;onPL=function(m){return m&&m.t=='td'?tlIn(m):_op(m)};
  /* undo and redo: the snapshot carries tl; afterwards the changed cells are diffed and sent like any other edit */
- const _ur=undoRedo;undoRedo=function(d){const sc=scenes[act],old=sc&&sc.tl;_ur(d);const H=role=='gm'&&sc&&hist.get(sc);if(!H)return;let nw=null;try{nw=TLX.clean(JSON.parse(H.s[H.i]).tl)}catch(e){}if(!old&&!nw)return;
+ const _ur=undoRedo;undoRedo=function(d){const sc=scenes[act],old=sc&&sc.tl;_ur(d);const H=role=='gm'&&sc&&hist.get(sc);if(!H)return;let nw=null;try{nw=JSON.parse(H.s[H.i]).tl||null}catch(e){}if(!old&&!nw)return;
   for(const l of'goz'){const A=(old&&old[l])||{},Bm=(nw&&nw[l])||{};for(const k of new Set([...Object.keys(A),...Object.keys(Bm)]))if(A[k]!==Bm[k]){const[a,b]=k.split(',').map(Number);tq[l].set(k,Bm[k]||0);if(old)tlDirty(sc,l,a,b)}}
-  if(nw)sc.tl=nw;else delete sc.tl;drawMap();tlSend();saveScenes()};
+  if(nw){const st=TS.get(sc);if(st&&st.tl===old)st.tl=nw;sc.tl=nw}else delete sc.tl;drawMap();tlSend();saveScenes()};
  let tlGT=0}
 /* ---- Shapes: standard TTRPG areas dragged out from an origin, for any tile (Paint), the Zones shortcut, the eraser and the fog. A cell is in a shape when its centre lies inside; for the cone, when the cone touches the cell at all. Hollow shapes keep only the one-cell outline. Cells go through tlSet like brush strokes, so undo, sync, saving and the cell limit work as they do for painting ---- */
 const zHint=(sh,c)=>{const b=sh=='hsquare'?'square':sh=='hcircle'?'circle':sh;return(b==sh?'':'Outline only, one cell thick. ')+{square:c?'Square: press on a cell and drag. It reaches that many cells each way from it.':'Square (cube): press on a grid corner and drag to set the side.',circle:'Circle (sphere): press on '+(c?'a cell':'a grid corner')+' for the centre and drag to set the radius.',cone:'Cone: press on '+(c?'a cell':'a grid corner')+' for the point and drag in any direction. It is as wide at its end as it is long, and every cell it touches is filled.',line:'Line: press on a cell and drag in any direction. It is one cell wide.'}[b]};
@@ -4937,7 +4972,7 @@ function zDraw(){const sc=curScene(),g=sc.g,x=cv.getContext('2d'),dpr=window.dev
  z.path(x);x.lineWidth=2/k;x.strokeStyle='#fff';x.setLineDash([7/k,5/k]);x.stroke();x.setLineDash([]);
  x.font='bold '+14/k+'px Cinzel,serif';x.textAlign='center';x.lineWidth=4/k;x.strokeStyle='#000';x.strokeText(z.label,zd.p[0],zd.p[1]-14/k);x.fillStyle='#fff';x.fillText(z.label,zd.p[0],zd.p[1]-14/k)}
 /* the shape buttons, used by Paint, Erase, Zones and the fog (key: which remembered shape, zs for tiles and fs for fog) */
-function tlShapes(b,sc,brush,key='zs'){const cur=tlS[key],sh=el('div','zsh');[...(brush?[['brush','Brush']]:[]),['square','Square'],['circle','Circle'],['cone','Cone'],['line','Line'],['hsquare','Hollow square'],['hcircle','Hollow circle']].forEach(([k,t])=>{const x=btn(t,()=>{tlS[key]=k;mapUI()});x.classList.toggle('on',cur==k);sh.append(x)});b.append(sh);
+function tlShapes(b,sc,brush,key='zs'){const cur=tlS[key],sh=el('div','zsh');[...(brush?[['brush','Brush']]:[]),['square','Square'],['circle','Circle'],['cone','Cone'],['line','Line'],['hsquare','Hollow square'],['hcircle','Hollow circle']].forEach(([k,t])=>{const x=btn(t,()=>{tlS[key]=k;mapUI()});x.classList.toggle('on',cur==k);x.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true">'+SHI[k]+'</svg>');sh.append(x)});b.append(sh);
  if(cur!='brush'){if(sc.g.t!='hex'&&cur!='line')b.append(btn('Origin: '+(tlS.oc?'Centre of cell':'Corner'),()=>{tlS.oc=tlS.oc?0:1;mapUI()}));b.append(el('div','sub',zHint(cur,tlS.oc||sc.g.t=='hex')+' Sizes snap to whole cells. Esc cancels.'))}}
 const _pd=cv.onpointerdown,_pm=cv.onpointermove,_pu=cv.onpointerup,tlTool=()=>role=='gm'&&(tool=='tp'||tool=='te')&&curScene();
 cv.onpointerdown=e=>{if(e.button===0&&zTool()){hideInfo();cap(e);const sc=curScene(),sh=tlSh();zd={sc,sh,m:fogTool?'f':tool,v:fogTool=='rev',o:zOrigin(sc.g,...toW(e),sh),p:toW(e),sx:e.clientX,sy:e.clientY,moved:0};tlH=[e.clientX,e.clientY];drawMap();return}if(e.button===0&&tlTool()){hideInfo();cap(e);tlBegin(e);return}_pd(e)};
@@ -4952,10 +4987,12 @@ addEventListener('keydown',e=>{if(!mapOpen||tool!='tp'||tlS.scat||e.ctrlKey||e.m
 /* ---- pictures are made on first use by background workers, so drawing art never freezes the page; without workers they are made one per tick ---- */
 let tlSync=0,tlRT=0,tlST=0,tlNeed=[],tlIdle=[],tlPal=null,tlNone=null,tlUpd=()=>{},tlPool=null;const tlFly=new Set();
 const tlMiss=k=>{if(!tlFly.has(k)){tlFly.add(k);tlNeed.push(k);tlKick()}};
-const tlRedraw=()=>{clearTimeout(tlRT);tlRT=0;[scenes[act],pscene].forEach(s=>s&&TS.delete(s));drawMap()};
+/* pictures arrive for a long time on a big map: a new repaint waits until the last one is done and then three times as long, so painting uses a quarter of the time at most */
+const tlWave=()=>{tlRT=0;const w=tlWE+tlWC*3-performance.now();if(tlFly.size&&(tlBusy||w>0))tlRT=setTimeout(tlWave,tlBusy?300:Math.min(w,3000));else tlRedraw()};
+const tlRedraw=()=>{clearTimeout(tlRT);tlRT=0;tlPS=0;[scenes[act],pscene].forEach(s=>{const st=s&&TS.get(s);st&&st.ch.forEach(c=>{if(c.miss)c.dr=[c.x*CW,c.y*CW,c.x*CW+CW,c.y*CW+CW]})});drawMap()};
 /* a job is a picture key, or a tile number for its thumbnail */
 function tlDone(j,p,m){if(!p){console.error('tile '+j+' could not be drawn: '+m);return tlFly.size||tlRedraw()}/* a failed picture stays in tlFly, so it is not asked for again */
- if(typeof j=='number'){const bt=tlBtn.get(j);if(bt&&!bt.dataset.p){bt.firstChild.getContext('2d').drawImage(p,0,0);bt.dataset.p=1}}else{TLX.put(j,p);tlFly.delete(j);if(!tlFly.size)tlRedraw();else tlRT=tlRT||setTimeout(tlRedraw,400)}}
+ if(typeof j=='number'){const bt=tlBtn.get(j);if(bt&&!bt.dataset.p){bt.firstChild.getContext('2d').drawImage(p,0,0);bt.dataset.p=1}}else{TLX.put(j,p);tlFly.delete(j);if(!tlFly.size)tlRedraw();else tlRT=tlRT||setTimeout(tlWave,400)}}
 function tlWorkers(){const src='const X=('+TLXF+')();onmessage=async e=>{const j=e.data;let p=null,m;try{if(typeof j=="number")p=await createImageBitmap(X.thumb(j,96));else{p={...X.make(j)};for(const k of["cv","face"])if(p[k])p[k]=await createImageBitmap(p[k])}}catch(x){p=null;m=x.message}postMessage([j,p,m])}';
  try{const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));return Array.from({length:Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1))},()=>{const w=new Worker(u);w.onmessage=e=>{w.job=null;tlDone(...e.data);tlKick()};
   w.onerror=e=>{e.preventDefault();console.warn('tile worker stopped, drawing on the page instead: '+e.message);const j=tlPool.map(w=>w.job).filter(j=>j!=null);tlPool.forEach(w=>w.terminate());tlPool=[];tlNeed.unshift(...j);tlKick()};return w})}catch(e){return[]}}
@@ -5008,7 +5045,7 @@ function fogPath(sc){const C=fogCells(sc),k=fv(sc)+gsig(sc.g),h=FP.get(sc);if(h&
 function fogMask(x,sc,x0,y0,w,h){const g=sc.g,C=fogCells(sc),p=new Path2D;for(const[a,b]of cellsIn(g,x0-g.s,y0-g.s,x0+w+g.s,y0+h+g.s))C[a+','+b]&&cellP(p,g,a,b);x.save();x.translate(-x0,-y0);x.globalCompositeOperation='destination-in';x.fill(p);x.globalCompositeOperation='destination-over';x.fillStyle='#000';x.fillRect(x0,y0,w,h);x.restore()}
 /* players: the grid is drawn only in revealed cells. GM: everything else is dimmed */
 const fogClip=(x,sc)=>{if(role=='gm'||!(sc.fog&&sc.fog.on))return 0;x.save();x.clip(fogPath(sc));return 1};
-function fogDim(x,sc,W,H){const p=new Path2D;p.rect(0,0,W,H);p.addPath(fogPath(sc));x.fillStyle='rgba(0,0,0,.62)';x.fill(p,'evenodd')}
+function fogDim(x,sc,W,H){const p=new Path2D,e=edgeOf(sc);p.rect(e[0],e[1],e[2]-e[0],e[3]-e[1]);p.addPath(fogPath(sc));x.fillStyle='rgba(0,0,0,.62)';x.fill(p,'evenodd')}
 function fogIn(m){const f=pscene.fog;f.c=f.c||{};if(Array.isArray(m.ca))m.ca.slice(0,20000).forEach(k=>fk(k)&&(f.c[k]=1));if(Array.isArray(m.cd))m.cd.slice(0,20000).forEach(k=>fk(k)&&delete f.c[k]);fogTouch(pscene)}
 /* ---- GM: reveal or hide cells (brush or shape), then tell the players what changed ---- */
 function fogApply(sc,cells,v){const C=fogCells(sc);let n=Object.keys(C).length,ch=0;fq.k=fq.k||new Set();fogNote='';
@@ -5084,7 +5121,7 @@ const iniSc=()=>role=='gm'?scenes[act]:null;
 const iniTok=(sc,e)=>e.t?sc.tk.find(t=>t.id===e.t):null;
 const iniSort=I=>I.e.sort((a,b)=>(b.v==null?-1e9:b.v)-(a.v==null?-1e9:a.v));   // stable: ties keep their order
 /* a deleted token drops out of the order; if it was its turn, the turn passes to the next entry */
-function iniFix(sc){const I=sc.init;if(!I)return false;const ids=new Set(sc.tk.map(t=>t.id)),dead=e=>e.t&&!ids.has(e.t);if(!I.e.some(dead)&&(!I.c||I.e.some(e=>e.i===I.c)))return false;
+function iniFix(sc){const I=sc.init;if(!I)return false;const ids=new Set(sc.tk.filter(t=>!t.dead).map(t=>t.id)),dead=e=>e.t&&!ids.has(e.t);if(!I.e.some(dead)&&(!I.c||I.e.some(e=>e.i===I.c)))return false;
  const ci=I.e.findIndex(e=>e.i===I.c);if(ci>=0&&dead(I.e[ci])){let nx='';for(let k=1;k<=I.e.length;k++){const e=I.e[(ci+k)%I.e.length];if(!dead(e)){nx=e.i;if(ci+k>=I.e.length)I.r=Math.min(9999,I.r+1);break}}I.c=nx}
  I.e=I.e.filter(e=>!dead(e));if(!I.e.some(e=>e.i===I.c))I.c='';return true}
 function iniSend(c,sc,mem,force){const I=sc.init;let msg={t:'ini',sid:sc.id,x:1};
@@ -5095,7 +5132,7 @@ function iniTo(c){const sc=scenes[act];if(role=='gm'&&sc&&c.open)iniSend(c,sc,me
 function iniSync(){const sc=iniSc();if(!sc)return;if(iniFix(sc))saveScenes();iniRender();for(const m of members.values())if(m.conn&&m.conn.open)iniSend(m.conn,sc,m)}
 function iniSave(){const sc=iniSc();if(!sc)return;saveScenes();iniSync();drawMap()}
 const iniGet=sc=>sc.init||(sc.init={r:1,c:'',e:[]});
-function iniAdd(sc,ids){const I=iniGet(sc);ids.forEach(id=>{if(I.e.length<DX.MAXI&&!I.e.some(e=>e.t===id))I.e.push({i:rnd(8),t:id,n:'',v:null})});iniSort(I);iniSave()}
+function iniAdd(sc,ids){const I=iniGet(sc);ids.forEach(id=>{if(I.e.length<DX.MAXI&&!I.e.some(e=>e.t===id)&&!sc.tk.some(t=>t.id===id&&t.dead))I.e.push({i:rnd(8),t:id,n:'',v:null})});iniSort(I);iniSave()}
 function iniFree(sc,n){n=ST(n,30).trim();const I=iniGet(sc);if(!n||I.e.length>=DX.MAXI)return;I.e.push({i:rnd(8),t:'',n,v:null});iniSort(I);iniSave()}
 /* 1d20 plus the character's F (Fluidity) when the token belongs to a character */
 function iniRoll(sc,e){const tk=iniTok(sc,e),c=tk&&tk.slot&&cards.find(k=>k.id===tk.slot),f=c?Math.max(-50,Math.min(50,Math.trunc(parseFloat(c.c.F))||0)):0,d=DX.rollInt(20);e.v=d+f;iniNote=(tk?tk.name:e.n)+': 1d20 '+d+(c?(f<0?' - ':' + ')+Math.abs(f):'')+' = '+e.v;iniSort(sc.init);iniSave()}
@@ -5187,6 +5224,57 @@ Object.assign(IC,{nt:'<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 
  side.insertBefore(side.lastChild,side.firstChild)}}
 
 {const _dm=drawMap;let raf=0;drawMap=function(){raf||(raf=requestAnimationFrame(()=>{raf=0;_dm()}))}}
+
+/* The map is shown out to whole grid cells: where the map size is not a whole number of cells (or the grid is offset), the cells along the edges used to be cut off. Returns [x0,y0,x1,y1], at least the map and every cell that touches it; cached per map size and grid. Nothing is moved: cells and tiles keep their numbers */
+const EDG=new WeakMap();
+function edgeOf(sc){const[W,H]=WH(sc),g=sc.g,k=W+','+H+gsig(g),h=EDG.get(sc);if(h&&h.k===k)return h.e;const e=[0,0,W,H],s=g.s;
+ for(const[a,b]of[...cellsIn(g,-s,-s,W+s,s),...cellsIn(g,-s,H-s,W+s,H+s),...cellsIn(g,-s,-s,s,H+s),...cellsIn(g,W-s,-s,W+s,H+s)]){const c=cellBox(g,a,b);if(c[2]>1e-6&&c[0]<W-1e-6&&c[3]>1e-6&&c[1]<H-1e-6){e[0]=Math.min(e[0],c[0]);e[1]=Math.min(e[1],c[1]);e[2]=Math.max(e[2],c[2]);e[3]=Math.max(e[3],c[3])}}
+ EDG.set(sc,{k,e});return e}
+/* night also covers the part of the edge cells outside the map picture */
+function edgeNight(x,sc,W,H){const n=sc.nt;if(!n||!n.on)return;const e=edgeOf(sc);if(e[0]>=0&&e[1]>=0&&e[2]<=W&&e[3]<=H)return;x.save();x.globalCompositeOperation='multiply';x.globalAlpha=n.a/100;x.fillStyle='rgb('+NTCOL+')';x.beginPath();x.rect(e[0],e[1],e[2]-e[0],e[3]-e[1]);x.rect(0,0,W,H);x.fill('evenodd');x.restore()}
+
+/* ---- UI additions (70-ui): names switch, token crop, token library, dead tokens, shape icons, "back to the map" ---- */
+let tokNames=true,mapBack=0;try{tokNames=localStorage.getItem('codexnames')!='0'}catch(e){}
+const closeOv=()=>mp.querySelectorAll('.tov,.tlb').forEach(n=>n.remove());
+addEventListener('keydown',e=>{if(e.key=='Escape'&&mapOpen&&mp.querySelector('.tov,.tlb')){e.preventDefault();e.stopImmediatePropagation();closeOv()}},true);
+const namesBtn=()=>{const b=ib('Aa','Show or hide the names on tokens',()=>{tokNames=!tokNames;try{localStorage.setItem('codexnames',tokNames?'1':'0')}catch(e){}mapUI();drawMap()});b.classList.toggle('on',tokNames);b.setAttribute('aria-pressed',tokNames);b.setAttribute('aria-label','Show or hide the names on tokens');return b};
+/* An image token is cropped first: drag to move, wheel or slider to zoom; the picture is the square inside the ring. done() gets a canvas that tokImg can draw from. */
+function cropPick(im,done){closeOv();const N=300,w=im.naturalWidth,h=im.naturalHeight,m0=Math.max(N/w,N/h);let k=m0,ox=(N-w*k)/2,oy=(N-h*k)/2,dg=null;
+ const ov=el('div','tov'),bx=el('div','tbx'),c=el('canvas'),x=c.getContext('2d');c.width=c.height=N;
+ const draw=()=>{k=Math.max(m0,Math.min(m0*4,k));ox=Math.min(0,Math.max(N-w*k,ox));oy=Math.min(0,Math.max(N-h*k,oy));zr.value=k/m0;x.fillStyle='#111';x.fillRect(0,0,N,N);x.drawImage(im,ox,oy,w*k,h*k);
+  x.fillStyle='rgba(0,0,0,.6)';x.beginPath();x.rect(0,0,N,N);x.arc(N/2,N/2,N/2-1,0,7);x.fill('evenodd');x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(N/2,N/2,N/2-1,0,7);x.stroke()};
+ const zoom=nk=>{nk=Math.max(m0,Math.min(m0*4,nk));ox=N/2-(N/2-ox)*nk/k;oy=N/2-(N/2-oy)*nk/k;k=nk;draw()};
+ const zr=inp('range',1,i=>zoom(+i.value*m0),'100%',1,4,.01);zr.setAttribute('aria-label','Zoom');
+ c.onpointerdown=e=>{dg=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'};
+ c.onpointermove=e=>{if(!dg)return;const s=N/c.getBoundingClientRect().width;ox+=(e.clientX-dg[0])*s;oy+=(e.clientY-dg[1])*s;dg=[e.clientX,e.clientY];draw()};
+ c.onpointerup=c.onpointercancel=()=>{dg=null;c.style.cursor=''};c.onwheel=e=>{e.preventDefault();zoom(k*(e.deltaY<0?1.1:.9))};
+ const ok=btn('Use this crop',()=>{const side=N/k,P=Math.max(16,Math.min(512,Math.round(side))),o=document.createElement('canvas'),q=o.getContext('2d');o.width=o.height=P;q.imageSmoothingQuality='high';q.drawImage(im,-ox/k,-oy/k,side,side,0,0,P,P);o.naturalWidth=o.naturalHeight=P;ov.remove();done(o)});
+ ov.onpointerdown=e=>{if(e.target===ov)ov.remove()};bx.append(el('h3',null,'Crop the token picture'),c,zr,srow(btn('Cancel',()=>ov.remove()),ok));ov.append(bx);mp.append(ov);draw();ok.focus()}
+/* The token library: a large, resizable panel of pictures with names. Choosing one adds it and closes the panel; the x on a card removes it from the library. */
+function libOpen(){closeOv();const p=el('div','tlb'),hd=el('div','tlh'),g=el('div','tlg');
+ const add=e=>{const sc=curScene();if(!sc)return;const[W,H]=WH(sc),id=rnd(8);sc.tk.push({id,x:W/2,y:H/2,sz:e.sz,rot:0,name:e.n,slot:'',cond:[]});sc.ti[id]=e.img;sel=id;closeOv();mapUI();changed()};
+ const fill=()=>{g.replaceChildren();if(!lib.length)g.append(el('div','sub','The library is empty. Select a token on the map and press Save to library.'));
+  lib.forEach((e,i)=>{const w=el('div','tlw'),c=el('button','tlc'),im=el('img'),x=el('button','x tlx','\u00d7');im.alt='';im.src=e.img;c.append(im,el('span',null,e.n||'Token'));c.onclick=()=>add(e);
+   x.title='Remove from the library';x.setAttribute('aria-label','Remove '+(e.n||'token')+' from the library');x.onclick=()=>{lib.splice(i,1);saveLib();fill()};w.append(c,x);g.append(w)})};
+ hd.append(el('h3',null,'Token library'),ib('\u2715','Close the library',closeOv));p.append(hd,g);fill();mp.append(p)}
+/* A dead token lies on its side under a dark veil with a skull; its picture still shows through. */
+const SKULL=new Path2D('M12 2C7.6 2 4.5 5.2 4.5 9.3C4.5 11.8 5.6 13.7 7.2 14.8V18H10V16.4H11.2V18H12.8V16.4H14V18H16.8V14.8C18.4 13.7 19.5 11.8 19.5 9.3C19.5 5.2 16.4 2 12 2Z');
+function drawDead(x,r){x.fillStyle='rgba(0,0,0,.62)';x.beginPath();x.arc(0,0,r,0,7);x.fill();x.save();const k=r*1.2/16;x.scale(k,k);x.translate(-12,-10);x.lineJoin='round';x.lineWidth=1.4;x.strokeStyle='#000';x.fillStyle='#eee';x.stroke(SKULL);x.fill(SKULL);
+ x.fillStyle='#000';[9,15].forEach(a=>{x.beginPath();x.arc(a,9.6,2.1,0,7);x.fill()});x.beginPath();x.moveTo(12,12);x.lineTo(10.9,14.2);x.lineTo(13.1,14.2);x.fill();x.restore()}
+/* A character's token picture: a square cut from the centre of the full portrait when the GM holds the sheet, else of the shared thumbnail. */
+function charPic(slot,th,sc,cb){const m=[...members.values()].find(z=>z.slot===slot),p=m&&m.sheet&&m.sheet.portrait&&m.sheet.portrait.src,u=/^data:image\//.test(p)?p:th;if(!u)return;const im=new Image();im.onload=()=>{try{cb(tokImg(im,sc))}catch(e){th&&cb(th)}};im.src=u}
+const SHI={brush:'<path d="M20 4L11 13"/><path d="M11 13c-3.5-.5-6 1.5-6 4.5 0 1.5-1 2.5-2 3 5 1 11-1 8-7.5z"/>',square:'<rect x="4" y="4" width="16" height="16" fill="currentColor"/>',circle:'<circle cx="12" cy="12" r="8" fill="currentColor"/>',cone:'<path d="M12 3L21 21H3z" fill="currentColor"/>',line:'<path d="M4 20L20 4" stroke-width="3.5"/>',hsquare:'<rect x="4" y="4" width="16" height="16"/>',hcircle:'<circle cx="12" cy="12" r="8"/>'};
+/* ---- Gallery (70-ui): the sheet has no gallery, so this lists the portrait and every entry picture; a click opens the picture in the viewer ---- */
+const gal=el('div');gal.id='gal';gal.innerHTML='<div class="gb"><div class="gh"><h3>Gallery</h3><button class="x" aria-label="Close the gallery">\u00d7</button></div><div class="gg"></div></div>';document.body.append(gal);
+const closeGal=()=>gal.classList.remove('on');
+gal.onclick=e=>{if(e.target===gal||e.target.closest('.gh .x'))closeGal()};
+const isImg=s=>typeof s=='string'&&s.startsWith('data:image/');
+function galItems(){const o=[];if(S.portrait&&isImg(S.portrait.src))o.push({s:S.portrait.src,t:S.portrait.src,n:'Portrait'});
+ const walk=(v,d)=>{if(!v||typeof v!='object'||d>6)return;if(!Array.isArray(v)&&isImg(v.img))o.push({s:isImg(v.big)?v.big:v.img,t:v.img,n:typeof v.n=='string'&&v.n?v.n:'Picture'});for(const k in v)if(k!='portrait'&&k!='cmp')walk(v[k],d+1)};
+ walk(S,0);return o}
+A.gal=()=>{const g=gal.querySelector('.gg'),L=galItems();g.replaceChildren();if(!L.length)g.append(el('div','sub','No pictures yet. Add a portrait, or click the square beside an entry to give it a picture.'));
+ L.forEach(i=>{const b=el('button','gi'),m=el('img');m.alt='';m.src=i.t;b.append(m,el('span',null,i.n));b.onclick=()=>openLB(i.s);g.append(b)});gal.classList.add('on')};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&gal.classList.contains('on')&&!LB.classList.contains('on')){e.stopImmediatePropagation();closeGal()}},true);
 
 let askedFor=null;const rj=el('div');rj.id='rj';document.body.append(rj);
 function showRejoin(t){rj.replaceChildren();const b=el('div');b.append(el('div',null,t.name?'This character belongs to the campaign "'+t.name+'". Rejoin it?':'This character belongs to a campaign. Rejoin it?'));const r=el('div','r');
