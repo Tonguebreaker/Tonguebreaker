@@ -4440,18 +4440,18 @@ let PID=(()=>{let p=sessionStorage.getItem('codexpid');if(!/^[A-Z2-9]{16}$/.test
 const db=(op,v)=>new Promise(r=>{if(typeof indexedDB=='undefined')return r();const q=indexedDB.open('codexcamp',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>r();q.onsuccess=()=>{const s=q.result.transaction('k',op=='get'?'readonly':'readwrite').objectStore('k'),x=op=='get'?s.get('camp'):op=='put'?s.put(v,'camp'):s.delete('camp');x.onsuccess=()=>r(x.result);x.onerror=()=>r()}});
 const persist=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{if(role=='gm'){db('put',camRec());cloudKick()}},900)};
 /* ---- cloud save: each row (campaign state, one per scene) is encrypted here with a key made from the GM key; the server only stores ciphertext ---- */
-const GKRE=/^[A-Z2-9]{8}-[A-Z2-9]{24}$/,CE=new TextEncoder(),CL={key:'',rows:new Map(),T:0,p:Promise.resolve(),msg:'',at:0,hold:0,force:0,sc:0,ready:null,K:null,tok:''};
+const GKRE=/^[A-Z2-9]{8}-[A-Z2-9]{24}$/,CE=new TextEncoder(),CL={key:'',rows:new Map(),dirty:0,p:Promise.resolve(),msg:'',at:0,hold:0,force:0,sc:0,ready:null,K:null,tok:''};
 /* the server gets a one-way token (stored hashed), never the secret the encryption key comes from */
 const cloudKeys=async k=>{const s=k.split('-')[1];CL.tok=SBX.hex(await SBX.sha('codex-auth|'+s));CL.K=await crypto.subtle.importKey('raw',await SBX.sha('codex-enc|'+s),'AES-GCM',false,['encrypt','decrypt'])};
 const cAd=k=>CE.encode(CL.key.slice(0,8)+'|'+k);
 const cEnc=async(k,by)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:cAd(k)},CL.K,by)),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return SBX.b64(o)};
 const cDec=async(k,s)=>{const m=SBX.unb64(s),by=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:m.slice(0,12),additionalData:cAd(k)},CL.K,m.slice(12)));return{o:JSON.parse(new TextDecoder().decode(by)),h:SBX.hex(await SBX.sha(by))}};
-const camRec=()=>({name:camp.name,code:camp.code,gk:CL.key,cr:Object.fromEntries(CL.rows),ga:[...gmAllow],b:[...ban],m:[...members].map(([pid,m])=>({pid,slot:m.slot,s:m.sheet,a:[...m.allow]}))});
+const camRec=()=>({name:camp.name,code:camp.code,gk:CL.key,dy:CL.dirty?1:0,cr:Object.fromEntries(CL.rows),ga:[...gmAllow],b:[...ban],m:[...members].map(([pid,m])=>({pid,slot:m.slot,s:m.sheet,a:[...m.allow]}))});
 function cloudRows(){const used=new Set(),m=new Map(),so=[];scenes.forEach(s=>{const b='s:'+String(s.id).replace(/\W/g,'_').slice(0,12);let k=b,n=0;while(used.has(k))k=b+'_'+(++n);used.add(k);so.push(k);m.set(k,JSON.stringify(s))});
  m.set('c',JSON.stringify({...camRec(),gk:undefined,cr:undefined,so},(k,v)=>k=='big'?undefined:v));return m}
-/* only changed rows go up, scenes first and the campaign row last; compare-and-set on the row's timestamp means a copy that is behind can never overwrite newer cloud data */
+/* cloud saving is manual (Save now, closing the campaign): changes only mark the campaign as unsaved, so nothing heavy runs while the GM paints. Only changed rows go up, scenes first and the campaign row last; compare-and-set on the row's timestamp means a copy that is behind can never overwrite newer cloud data */
 async function cloudRun(){if(role!='gm'||!CL.key||CL.hold)return;
- try{await CL.ready;CL.msg='';const want=cloudRows(),id=CL.key.slice(0,8);
+ try{await CL.ready;CL.msg='';CL.dirty=0;const want=cloudRows(),id=CL.key.slice(0,8);
   for(const[k,j]of want){const by=CE.encode(j),h=SBX.hex(await SBX.sha(by)),r=CL.rows.get(k);if(r&&r.h===h)continue;
    const u=await SBX.rpc('codex_save',{p_cid:id,p_tok:CL.tok,p_k:k,p_d:await cEnc(k,by),p_prev:CL.force?null:(r?r.u:'')});CL.rows.set(k,{u,h})}
   /* never treat scenes that simply have not loaded yet as deleted */
@@ -4460,23 +4460,25 @@ async function cloudRun(){if(role!='gm'||!CL.key||CL.hold)return;
  catch(e){const m=String(e&&e.message||e);
   if(/conflict/.test(m)){CL.hold=1;CL.msg='The cloud copy was changed elsewhere (another device?). Saving is paused so nothing is overwritten.'}
   else if(/denied/.test(m)){CL.hold=1;CL.msg='The cloud save refused this GM key.'}
-  else{CL.msg='Cloud save failed ('+m+'). Retrying...';CL.T=setTimeout(cloudKick,15000)}}
+  else CL.msg='Cloud save failed ('+m+'). Press Save now to try again.';CL.dirty=1}
  if(role=='gm'&&camp){db('put',camRec());render()}}
 const cloudSync=()=>CL.p=CL.p.then(cloudRun);
-function cloudKick(sc){if(sc)CL.sc=1;if(role!='gm'||!CL.key||CL.hold)return;clearTimeout(CL.T);CL.T=setTimeout(cloudSync,15000)}
-function cloudStop(){clearTimeout(CL.T);CL.key='';CL.rows=new Map();CL.hold=CL.force=CL.sc=CL.at=0;CL.msg='';CL.ready=null}
-async function cloudFlush(){if(!CL.key)return true;clearTimeout(CL.T);await cloudSync();return!CL.msg}
+/* a change since the last save: remembered with the campaign (so a reload still knows) and shown beside Save now */
+function cloudKick(sc){if(sc)CL.sc=1;if(role!='gm'||!CL.key||CL.dirty)return;CL.dirty=1;db('put',camRec());render()}
+addEventListener('beforeunload',e=>{if(role=='gm'&&CL.key&&CL.dirty){e.preventDefault();e.returnValue=''}});
+function cloudStop(){CL.dirty=0;CL.key='';CL.rows=new Map();CL.hold=CL.force=CL.sc=CL.at=0;CL.msg='';CL.ready=null}
+async function cloudFlush(){if(!CL.key)return true;await cloudSync();return!CL.msg}
 /* a campaign keeps its GM key (and so its cloud copy) across "New join code" */
-function cloudInit(sv){if(!SBX.ok())return;const k=sv&&GKRE.test(sv.gk||'')?sv.gk:'';if(k&&k===CL.key)return cloudKick();cloudStop();CL.key=k||rnd(8)+'-'+rnd(24);
+function cloudInit(sv){if(!SBX.ok())return;const k=sv&&GKRE.test(sv.gk||'')?sv.gk:'';if(k&&k===CL.key)return sv.dy===0?0:cloudKick();cloudStop();CL.key=k||rnd(8)+'-'+rnd(24);
  if(k&&sv.cr&&typeof sv.cr=='object')for(const x in sv.cr){const r=sv.cr[x];if(/^(c|s:\w{1,20})$/.test(x)&&r&&typeof r.u=='string'&&typeof r.h=='string')CL.rows.set(x,{u:r.u.slice(0,40),h:r.h.slice(0,64)})}
- CL.ready=cloudKeys(CL.key);cloudKick()}
+ CL.ready=cloudKeys(CL.key);CL.dirty=k&&sv.dy===0?0:1}
 async function openSaved(v){v=(v||'').trim().toUpperCase();if(role)return;if(!SBX.ok())return say(SBX.why());
  if(!GKRE.test(v))return say('That GM key does not look right (8 letters, a dash, then 24).');
  say('Opening saved campaign...');CL.key=v;
  try{await(CL.ready=cloudKeys(v));const id=v.slice(0,8),get=async k=>{const r=await SBX.rpc('codex_load',{p_cid:id,p_tok:CL.tok,p_k:k});return r&&r[0]?r[0]:null};
   const c=await get('c');if(!c)throw new Error('empty');const d=await cDec('c',c.d),o=d.o,rows=new Map([['c',{u:c.upd,h:d.h}]]),sc=[];
   for(const k of(Array.isArray(o.so)?o.so:[]).filter(k=>/^s:\w{1,20}$/.test(k)).slice(0,39)){const r=await get(k);if(!r)throw new Error('a saved scene is missing');const x=await cDec(k,r.d),s=cleanScene(x.o);if(s){sc.push(s);rows.set(k,{u:r.upd,h:x.h})}}
-  CL.rows=rows;CL.sc=1;await dbk('put','scenes',sc);const rec={...o,gk:v,cr:Object.fromEntries(rows)};await db('put',rec);hostStart(o.name,/^[A-Z2-9]{8}-[A-Z2-9]{16}$/.test(o.code||'')?o.code:null,rec)}
+  CL.rows=rows;CL.sc=1;await dbk('put','scenes',sc);const rec={...o,gk:v,dy:0,cr:Object.fromEntries(rows)};await db('put',rec);hostStart(o.name,/^[A-Z2-9]{8}-[A-Z2-9]{16}$/.test(o.code||'')?o.code:null,rec)}
  catch(e){cloudStop();say(/denied|empty/.test(e.message)?'No saved campaign was found for that GM key.':'Could not open the saved campaign ('+e.message+').')}}
 /* closing deletes only the copy on this device; the cloud copy stays openable with the GM key */
 async function closeCamp(){const cl=!!CL.key;
@@ -4486,8 +4488,8 @@ async function closeCamp(){const cl=!!CL.key;
 /* Save now: the same flush that runs before closing; while saving is paused by a conflict the button is off, so nothing can overwrite the cloud copy */
 async function cloudNow(){if(CL.sv||CL.hold)return;CL.sv=1;render();try{await cloudFlush()}finally{CL.sv=0;render()}}
 function cloudUI(){if(!CL.key)return[];const sv=btn('Save now',cloudNow);sv.disabled=!!(CL.sv||CL.hold);
- const a=[el('div','sub','Cloud save: '+(CL.sv?'saving...':CL.msg||(CL.at?'saved at '+new Date(CL.at).toLocaleTimeString():'saving shortly...'))),sv,btn('Copy GM key',()=>navigator.clipboard&&navigator.clipboard.writeText(CL.key).catch(()=>{})),el('div','sub','The GM key reopens this campaign on any device. Keep it private.')];
- if(CL.hold&&/changed elsewhere/.test(CL.msg))a.push(btn('Overwrite the cloud copy',()=>{CL.hold=0;CL.force=1;CL.msg='';cloudKick()}));return a}
+ const a=[el('div','sub','Cloud save: '+(CL.sv?'saving...':CL.msg||(CL.dirty?'\u25cf unsaved changes':CL.at?'saved at '+new Date(CL.at).toLocaleTimeString():'up to date'))),sv,btn('Copy GM key',()=>navigator.clipboard&&navigator.clipboard.writeText(CL.key).catch(()=>{})),el('div','sub','The GM key reopens this campaign on any device. Keep it private.')];
+ if(CL.hold&&/changed elsewhere/.test(CL.msg))a.push(btn('Overwrite the cloud copy',()=>{CL.hold=0;CL.force=1;CL.msg='';cloudNow()}));return a}
 const mine=()=>window.VIEW?MINE:S;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const btn=(x,f)=>{const b=el('button','b',x);b.onclick=f;return b};
@@ -4577,14 +4579,35 @@ const curScene=()=>role=='gm'?scenes[act]:pscene;
 const imgc=new Map(),imgOf=u=>{if(!u)return null;let i=imgc.get(u);if(!i){i=new Image();i.onload=()=>drawMap();i.src=u;imgc.set(u,i);if(imgc.size>150)imgc.delete(imgc.keys().next().value)}return i.complete&&i.naturalWidth?i:null};
 const WH=sc=>[sc.w||2000,sc.h||1400];
 const B=32,hue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))%360;return'hsl('+h+',90%,62%)'};
-const fbits=new WeakMap(),ckc=new Map();
+const fbits=new WeakMap(),ckc=new Map(),ckv={};
 const fogBits=sc=>fogBlk(sc);
 const fogSave=sc=>{fogCells(sc)};
 const blk=(sc,x,y)=>{const[W,H]=WH(sc);return Math.floor(Math.max(0,Math.min(H-1,y))/B)*Math.ceil(W/B)+Math.floor(Math.max(0,Math.min(W-1,x))/B)};
 const seen=(sc,t,mem)=>!(sc.fog&&sc.fog.on)||(mem&&t.slot&&t.slot===mem.slot)||fogSeen(sc,t.x,t.y);
 function forMem(sc,mem){const tk=sc.tk.filter(t=>seen(sc,t,mem)),ti={};tk.forEach(t=>{if(sc.ti[t.id]&&tokFit(sc,ti,sc.ti[t.id]))ti[t.id]=sc.ti[t.id]});return{tk,ti}}
-function chunkURL(sc,i){const k=sc.id+':'+(sc.img?sc.img.length:0)+':'+i+tlKey(sc)+fogKey(sc);if(ckc.has(k))return ckc.get(k);const im=sc.img?imgOf(sc.img):null;if(sc.img&&!im)return null;const[W]=WH(sc),bw=Math.ceil(W/B),c=document.createElement('canvas');c.width=c.height=B;const x=c.getContext('2d');if(!x)return null;x.fillStyle='#101010';x.fillRect(0,0,B,B);if(im){const[W2,H2]=WH(sc),sx=im.naturalWidth/W2,sy=im.naturalHeight/H2;x.drawImage(im,(i%bw)*B*sx,Math.floor(i/bw)*B*sy,B*sx,B*sy,0,0,B,B)}tlBake(x,sc,i);fogMask(x,sc,i);const u=c.toDataURL('image/jpeg',.82);if(ckc.size>6000)ckc.clear();ckc.set(k,u);return u}
-async function sendChunks(c,sc,list){const bits=fogBits(sc),idx=list||[...bits.keys()].filter(i=>bits[i]);let add=[];const fl=async()=>{if(add.length){c.send(await seal({t:'fg',id:sc.id,add}));add=[]}};for(const i of idx){const u=chunkURL(sc,i);if(!u){if(sc.img)setTimeout(()=>sendChunks(c,sc,[i]),400);continue}add.push([i,u]);if(add.length>=60)await fl()}await fl()}
+/* The blocks a player gets (32 px JPEGs) for a list of block numbers that lie in one 128 px region: the region is drawn once (map picture, tiles, then black outside the revealed cells) and read back once, and each block is cut out and encoded on a small canvas. Returns [[block, url]...], or null while the map picture is still loading. A canvas and a read-back per block was the slow part */
+function chunkBlocks(sc,list){const im=sc.img?imgOf(sc.img):null;if(sc.img&&!im)return null;const[W,H]=WH(sc),bw=Math.ceil(W/B),kk=':'+(sc.img?sc.img.length:0)+':',tk=tlKey(sc)+fogKey(sc),out=[],todo=[];
+ for(const i of list){const u=ckc.get(sc.id+kk+i+tk);u?out.push([i,u]):todo.push(i)}
+ if(!todo.length)return out;
+ const x0=Math.min(...todo.map(i=>i%bw))*B,y0=Math.min(...todo.map(i=>Math.floor(i/bw)))*B,w=(Math.max(...todo.map(i=>i%bw))+1)*B-x0,h=(Math.max(...todo.map(i=>Math.floor(i/bw)))+1)*B-y0,
+  c=ckv.r||(ckv.r=document.createElement('canvas'));c.width=w;c.height=h;const x=c.getContext('2d');if(!x)return null;
+ x.fillStyle='#101010';x.fillRect(0,0,w,h);if(im){const sx=im.naturalWidth/W,sy=im.naturalHeight/H;x.drawImage(im,x0*sx,y0*sy,w*sx,h*sy,0,0,w,h)}
+ tlBake(x,sc,x0,y0,w,h);fogMask(x,sc,x0,y0,w,h);
+ const d=x.getImageData(0,0,w,h),o=ckv.o||(ckv.o=document.createElement('canvas')),ox=o.getContext('2d',{willReadFrequently:true});o.width=o.height=B;
+ for(const i of todo){const X=(i%bw)*B-x0,Y=Math.floor(i/bw)*B-y0;ox.putImageData(d,-X,-Y,X,Y,B,B);const u=o.toDataURL('image/jpeg',.82);if(ckc.size>6000)ckc.clear();ckc.set(sc.id+kk+i+tk,u);out.push([i,u])}
+ return out}
+
+/* One queue per player (c._cq): blocks are made a region at a time (see chunkBlocks; the region grows while baking is quick and shrinks when it takes over 60 ms, at most 4x4 blocks when the scene has tiles), a block asked for again before it is sent is made once, the page gets control back every 8 ms of work, and a block hidden again meanwhile is not sent (the hide message already went out) */
+function sendChunks(c,sc,list){const bits=fogBits(sc),q=c._cq&&c._cq.sc===sc?c._cq:(c._cq={sc,s:new Set(),p:null});(list||[...bits.keys()].filter(i=>bits[i])).forEach(i=>q.s.add(i));return q.p||(q.p=chunkRun(c,q))}
+async function chunkRun(c,q){await 0;const sc=q.sc,bw=Math.ceil(WH(sc)[0]/B);let add=[],t=performance.now(),rb=2;const fl=async()=>{if(add.length){const a=add;add=[];c.send(await seal({t:'fg',id:sc.id,add:a}))}};
+ try{for(;;){while(q.s.size){const i=q.s.values().next().value,n=1<<rb,rx=Math.floor(i%bw/n),ry=Math.floor(Math.floor(i/bw)/n),g=[];
+   for(let r=ry*n;r<ry*n+n;r++)for(let k=rx*n;k<rx*n+n&&k<bw;k++)q.s.delete(r*bw+k)&&g.push(r*bw+k);
+   if(scenes[act]!==sc)continue;const bits=sc.fog&&sc.fog.on?fogBits(sc):0,live=bits?g.filter(j=>bits[j]):g,t0=performance.now(),o=live.length&&chunkBlocks(sc,live),dt=performance.now()-t0;
+   if(o&&o.length>n)rb=dt>60?Math.max(0,rb-1):dt<25?Math.min(sc.tl?2:3,rb+1):rb;
+   if(!o){if(live.length&&sc.img)setTimeout(()=>sendChunks(c,sc,live),400);continue}
+   add.push(...o);if(add.length>=60||performance.now()-t>8){await fl();await new Promise(r=>setTimeout(r));t=performance.now()}}
+  await fl();if(!q.s.size)return}}finally{q.p=null}}
+
 async function sendScene(c){iniTo(c);const sc=scenes[act];if(role!='gm'||!sc||!c.open)return;const f=sc.fog&&sc.fog.on,v=forMem(sc,memOf(c));c._ti=new Set(Object.keys(v.ti));c.send(await seal({t:'scene',s:{...sc,init:void 0,img:f?'':sc.img,tl:f?void 0:sc.tl,tk:v.tk,ti:v.ti,fog:{on:f?1:0,r:'',c:f?fogCells(sc):void 0}}}));if(f)sendChunks(c,sc)}
 async function sceneAll(){for(const m of members.values())m.conn&&m.conn.open&&sendScene(m.conn)}
 async function sendDelta(){const sc=scenes[act];if(role!='gm'||!sc)return;iniSync();for(const m of members.values()){const c=m.conn;if(!c||!c.open)continue;const v=forMem(sc,m),ti={};c._ti=c._ti||new Set();for(const k in v.ti)if(!c._ti.has(k)){ti[k]=v.ti[k];c._ti.add(k)}c.send(await seal({t:'sd',id:sc.id,g:sc.g,tk:v.tk,ti}))}}
@@ -4830,7 +4853,7 @@ function drawWall(x,p,a,b,m,s,o){const h=s/2,P=TLX.P,ox=wrapC(a),oy=wrapC(b),f=m
 /* draws every tile that touches the region (clipped to it) and returns how many it drew */
 function tlRegion(x,sc,rx,ry,rw,rh){const t=sc.tl;if(!t)return 0;const g=sc.g,s=g.s;let n=0;x.save();x.beginPath();x.rect(rx,ry,rw,rh);x.clip();
  for(const l of'goz'){const M=t[l],[L,U,Rt,D]=REACH[l],cs=cellsIn(g,rx-Rt*s,ry-D*s,rx+rw+L*s,ry+rh+U*s);for(const[a,b]of cs){const v=M[a+','+b];if(v){drawCell(x,g,l,a,b,v,M);n++}}}x.restore();return n}
-function tlBake(x,sc,i){if(!sc.tl)return;const[W]=WH(sc),bw=Math.ceil(W/B);x.save();x.imageSmoothingQuality='high';x.translate(-(i%bw)*B,-Math.floor(i/bw)*B);tlSync=1;tlRegion(x,sc,(i%bw)*B,Math.floor(i/bw)*B,B,B);tlSync=0;x.restore()}
+function tlBake(x,sc,x0,y0,w,h){if(!sc.tl)return;x.save();x.imageSmoothingQuality='high';x.translate(-x0,-y0);tlSync=1;tlRegion(x,sc,x0,y0,w,h);tlSync=0;x.restore()}
 /* ---- cache: 512 px world chunks on offscreen canvases; a changed cell only repaints its own area ---- */
 function tcs(sc){const sig=gsig(sc.g);let st=TS.get(sc);if(!st||st.tl!==sc.tl||st.sig!==sig){st={tl:sc.tl,sig,ch:new Map()};TS.set(sc,st);if(!TGS.has(sc))TGS.set(sc,sig)}return st}
 function tchunk(st,sc,cx,cy,q){const k=cx+','+cy;let c=st.ch.get(k);if(c)st.ch.delete(k);else{c={cv:null,dr:[cx*CW,cy*CW,cx*CW+CW,cy*CW+CW],full:1};if(st.ch.size>=64)st.ch.delete(st.ch.keys().next().value)}st.ch.set(k,c);
@@ -4981,8 +5004,8 @@ const fogSeen=(sc,x,y)=>{const[a,b]=cellAt(sc.g,x,y);return fogCells(sc)[a+','+b
 function fogBlk(sc){const C=fogCells(sc),[W,H]=WH(sc),bw=Math.ceil(W/B),bh=Math.ceil(H/B),k=fv(sc)+gsig(sc.g),h=FB.get(sc);if(h&&h.k===k&&h.b.length===bw*bh)return h.b;const b=new Uint8Array(bw*bh);for(const key in C){const[x0,y0,x1,y1]=cellBox(sc.g,...key.split(',').map(Number));for(let j=Math.max(0,Math.floor(y0/B));j<=Math.min(bh-1,Math.floor(y1/B));j++)for(let i=Math.max(0,Math.floor(x0/B));i<=Math.min(bw-1,Math.floor(x1/B));i++)b[j*bw+i]=1}FB.set(sc,{k,b});return b}
 /* one outline of all revealed cells */
 function fogPath(sc){const C=fogCells(sc),k=fv(sc)+gsig(sc.g),h=FP.get(sc);if(h&&h.k===k)return h.p;const p=new Path2D;for(const key in C)cellP(p,sc.g,...key.split(',').map(Number));FP.set(sc,{k,p});return p}
-/* a block of the world, made black everywhere but in revealed cells */
-function fogMask(x,sc,i){const g=sc.g,[W]=WH(sc),bw=Math.ceil(W/B),X=(i%bw)*B,Y=Math.floor(i/bw)*B,C=fogCells(sc),p=new Path2D;for(const[a,b]of cellsIn(g,X-g.s,Y-g.s,X+B+g.s,Y+B+g.s))C[a+','+b]&&cellP(p,g,a,b);x.save();x.translate(-X,-Y);x.globalCompositeOperation='destination-in';x.fill(p);x.globalCompositeOperation='destination-over';x.fillStyle='#000';x.fillRect(X,Y,B,B);x.restore()}
+/* a rectangle of the world, made black everywhere but in revealed cells */
+function fogMask(x,sc,x0,y0,w,h){const g=sc.g,C=fogCells(sc),p=new Path2D;for(const[a,b]of cellsIn(g,x0-g.s,y0-g.s,x0+w+g.s,y0+h+g.s))C[a+','+b]&&cellP(p,g,a,b);x.save();x.translate(-x0,-y0);x.globalCompositeOperation='destination-in';x.fill(p);x.globalCompositeOperation='destination-over';x.fillStyle='#000';x.fillRect(x0,y0,w,h);x.restore()}
 /* players: the grid is drawn only in revealed cells. GM: everything else is dimmed */
 const fogClip=(x,sc)=>{if(role=='gm'||!(sc.fog&&sc.fog.on))return 0;x.save();x.clip(fogPath(sc));return 1};
 function fogDim(x,sc,W,H){const p=new Path2D;p.rect(0,0,W,H);p.addPath(fogPath(sc));x.fillStyle='rgba(0,0,0,.62)';x.fill(p,'evenodd')}
@@ -5162,6 +5185,8 @@ Object.assign(IC,{nt:'<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 
   else b.append(el('div','sub','Turn night on to darken the map for everyone. Lights you painted are kept while it is off.'));
   if(ntNote){const w=el('div','sub',ntNote);w.style.color='#f66';b.append(w)}if(n&&n.s.length)b.append(el('div','sub',ntPts(n)+' of '+NTX.MAXP+' dabs used'))});
  side.insertBefore(side.lastChild,side.firstChild)}}
+
+{const _dm=drawMap;let raf=0;drawMap=function(){raf||(raf=requestAnimationFrame(()=>{raf=0;_dm()}))}}
 
 let askedFor=null;const rj=el('div');rj.id='rj';document.body.append(rj);
 function showRejoin(t){rj.replaceChildren();const b=el('div');b.append(el('div',null,t.name?'This character belongs to the campaign "'+t.name+'". Rejoin it?':'This character belongs to a campaign. Rejoin it?'));const r=el('div','r');
