@@ -193,17 +193,17 @@ label input{display:block;width:100%;font-size:1.5em;border-bottom:1px solid #55
 nav .b.ic{align-self:stretch}
 #mp .b.ic{padding:0 10px}#mp .b.ic svg{width:22px;height:22px}
 .b.ic svg{display:block}
-/* map dialogs (token crop, token library), shape icons, sheet gallery */
+/* map dialogs (token crop, token library), shape icons */
 #mp .tov{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.8)}
 #mp .tbx{display:flex;flex-direction:column;gap:10px;padding:14px;max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto;background:#000;border:2px solid #fff;box-shadow:0 0 30px #000}
-#mp .tbx h3,#mp .tlh h3,#gal h3{margin:0;font:700 .9em 'Cinzel',serif;letter-spacing:2px;text-transform:uppercase}
+#mp .tbx h3,#mp .tlh h3{margin:0;font:700 .9em 'Cinzel',serif;letter-spacing:2px;text-transform:uppercase}
 #mp .tbx canvas{width:300px;height:300px;max-width:100%;background:#111;cursor:grab;touch-action:none}
 #mp .tbx .srow{justify-content:flex-end}
 #mp .tlb{position:absolute;top:4%;left:4%;width:92%;height:90%;min-width:300px;min-height:220px;max-width:100%;max-height:100%;resize:both;overflow:hidden;z-index:30;display:flex;flex-direction:column;background:#000;border:2px solid #fff;box-shadow:0 0 40px #000}
-#mp .tlh,#gal .gh{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:2px solid #fff}
-#mp .tlh h3,#gal .gh h3{flex:1}
-#mp .tlg,#gal .gg{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;padding:12px;align-content:start}
-#mp .tlg .sub,#gal .gg .sub{grid-column:1/-1;color:#aaa}
+#mp .tlh{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:2px solid #fff}
+#mp .tlh h3{flex:1}
+#mp .tlg{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;padding:12px;align-content:start}
+#mp .tlg .sub{grid-column:1/-1;color:#aaa}
 #mp .tlw{position:relative}
 #mp .tlc{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;background:#0a0a0a;border:1px solid #555;color:#fff;font:inherit;cursor:pointer}
 #mp .tlc:hover{border-color:#f00}
@@ -211,17 +211,26 @@ nav .b.ic{align-self:stretch}
 #mp .tlc span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8em}
 #mp .tlx{position:absolute;top:2px;right:2px}
 #mp .zsh .b svg{width:16px;height:16px;margin-right:6px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#lb img{cursor:auto}
+/* sheet gallery (alternate portraits) and its coat-hanger button */
+#galb svg{width:1.5em;height:1.5em;margin:-.4em .4em -.3em 0;vertical-align:-.3em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#pf.adj+.prow #galb{display:none}
 #gal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.9)}
 #gal.on{display:flex}
 #gal .gb{display:flex;flex-direction:column;width:min(960px,94vw);max-height:90vh;background:#000;border:2px solid #fff;box-shadow:0 0 40px rgba(255,255,255,.15)}
-#gal .gg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-#gal .gi{display:flex;flex-direction:column;gap:4px;padding:6px;background:#0a0a0a;border:1px solid #555;color:#fff;font:inherit;cursor:zoom-in}
+#gal .gh{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:2px solid #fff}
+#gal h3{flex:1;margin:0;font:700 .9em 'Cinzel',serif;letter-spacing:2px;text-transform:uppercase}
+#gal .gc{color:#aaa;font-size:.8em}
+#gal .gh .b.s{opacity:1}
+#gal .gg{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding:12px;align-content:start}
+#gal .gg .sub{grid-column:1/-1;color:#aaa}
+#gal .gw{position:relative}
+#gal .gi{width:100%;display:flex;flex-direction:column;gap:4px;padding:6px;background:#0a0a0a;border:1px solid #555;color:#fff;font:inherit;cursor:pointer}
 #gal .gi:hover{border-color:#f00}
-#gal .gi img{width:100%;aspect-ratio:1;object-fit:cover}
+#gal .cur .gi{border:2px solid #f00;cursor:default}
+#gal .gi img{width:100%;aspect-ratio:3/4;object-fit:cover}
 #gal .gi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8em}
-#pf.adj+.prow #galb{display:none}
-body.ro #sheet #galb{pointer-events:auto}
-#lb img{cursor:auto}
+#gal .gx{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.75);border-radius:50%;width:22px;height:22px;padding:0;color:#fff}
 </style>
 </head>
 <body data-v="sheet">
@@ -252,7 +261,7 @@ body.ro #sheet #galb{pointer-events:auto}
      </div>
      <div id="hpbar"><i></i></div>
     </div>
-    <div class="prow"><button class="b s" data-act="pup">Change</button><button class="b s" id="adj" data-act="adj">Crop</button><button class="b s" id="galb" data-act="gal">Gallery</button><input type="range" id="zr" min="1" max="4" step=".01"></div>
+    <div class="prow"><button class="b s" data-act="pup">Change</button><button class="b s" id="adj" data-act="adj">Crop</button><button class="b s" id="galb" data-act="gal" title="Alternate portraits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.5V8.3c0-.4.3-.7.7-.9 1.2-.5 2-1.5 1.8-2.7C14.3 3.4 13.2 2.5 12 2.5S9.7 3.5 9.6 4.6"/><path d="M12 9.5L3 15.5c-1 .7-.6 2.3.7 2.3h16.6c1.3 0 1.7-1.6.7-2.3z"/></svg>Gallery</button><input type="range" id="zr" min="1" max="4" step=".01"></div>
    </div>
    <div class="side">
     <input class="nm" data-f="name" placeholder="Name" maxlength="50">
@@ -312,8 +321,42 @@ const SECS=[
 const EQ=[['ew','Weapons','Weapons, damage, notes…'],['ea','Armor & Protection','Armor, resistances…'],['eg','Items & Gear','Items, tools, supplies…']];
 
 /* State — sessionStorage survives reloads but is wiped when the tab closes */
+/* ---- Gallery (71-gallery): alternate portraits kept with the sheet as S.gal, in the same {src,r,z,x,y} shape as S.portrait. The current portrait is listed first and is not stored twice;
+   picking one swaps it into S.portrait, so crop, thumbnail, sync to players and map tokens follow the normal portrait path. ---- */
+const GALMAX=12,GALBUD=4e6,galOk=u=>typeof u=='string'&&u.length<600000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(u),galN=(v,d)=>Number.isFinite(+v)?Math.max(-12,Math.min(12,+v)):d;
+const cleanGal=g=>(Array.isArray(g)?g:[]).filter(p=>p&&typeof p=='object'&&galOk(p.src)).slice(0,GALMAX).map(p=>({src:p.src,r:Math.min(12,Math.max(.05,+p.r||1)),z:galN(p.z,1),x:galN(p.x,0),y:galN(p.y,0)}));
+const galStore=()=>{try{sessionStorage.setItem('codex',JSON.stringify(S));return 1}catch(e){return 0}};
+/* same size rule as a portrait upload (longest side 900, JPEG .85); a picture still over 450000 characters is scaled down until it fits */
+const galEnc=f=>createImageBitmap(f).then(im=>{let s=Math.min(1,900/Math.max(im.width,im.height)),c,u;for(;;){c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',.85);if(u.length<450000||c.width<240)break;s*=.8}
+ const p={src:u,r:c.height/c.width,z:1,x:0,y:0};p.z=minZ(p);p.x=(1-p.z)/2;p.y=(FR-p.z*p.r)/2;return p});
+const galE=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let galBox=null,galIn=null;
+const galClose=()=>galBox&&galBox.classList.remove('on');
+function galDraw(){const g=galBox.querySelector('.gg'),L=S.gal=cleanGal(S.gal),all=[S.portrait&&{p:S.portrait,i:-1},...L.map((p,i)=>({p,i}))].filter(Boolean);g.replaceChildren();
+ galBox.querySelector('.gc').textContent=all.length+' / '+(GALMAX+1);
+ if(!all.length)g.append(galE('div','sub','No portraits yet. Press Add pictures to upload one or several.'));
+ all.forEach((e,n)=>{const w=galE('div','gw'+(e.i<0?' cur':'')),b=galE('button','gi'),m=new Image(),x=galE('button','x gx','\u00d7');m.alt='';m.src=e.p.src;
+  b.append(m,galE('span',null,e.i<0?'Current':'Portrait '+(n+1)));b.setAttribute('aria-label',e.i<0?'Current portrait':'Use portrait '+(n+1));
+  b.onclick=()=>{if(e.i<0)return;const old=S.portrait;S.portrait=L[e.i];old?L[e.i]=old:L.splice(e.i,1);ps='';save();renderP();galDraw()};
+  x.title='Remove from the gallery';x.setAttribute('aria-label','Remove portrait '+(n+1)+' from the gallery');
+  x.onclick=()=>{if(!confirm(e.i<0?'Remove the current portrait? It will be gone from the gallery too.':'Remove this picture from the gallery?'))return;if(e.i<0){S.portrait=null;ps=''}else L.splice(e.i,1);save();renderP();galDraw()};
+  w.append(b,x);g.append(w)})}
+async function galAdd(files){const L=S.gal=cleanGal(S.gal);let n=0,bad=0,msg='';
+ for(const f of files){if(!/^image\//.test(f.type)){bad++;continue}let p;try{p=await galEnc(f)}catch(e){bad++;continue}
+  if([S.portrait,...L].some(q=>q&&q.src==p.src))continue;if(S.portrait&&L.length>=GALMAX){msg='The gallery holds '+(GALMAX+1)+' portraits at most.';break}
+  if(JSON.stringify(S).length+p.src.length>GALBUD){msg='The browser storage budget for this sheet is used up. Remove some gallery pictures first.';break}
+  if(S.portrait)L.push(p);else{S.portrait=p;ps=''}
+  if(!galStore()){S.portrait===p?S.portrait=null:L.pop();msg='Not enough browser storage for that picture. Remove some gallery pictures first.';break}n++}
+ renderP();galDraw();toast(msg||(n?n+(n>1?' pictures':' picture')+' added':bad?'Only image files can be added':'Already in the gallery'))}
+function galOpen(){if(window.VIEW)return toast('The gallery belongs to the character\u2019s own sheet');
+ if(!galBox){galBox=galE('div');galBox.id='gal';galBox.innerHTML='<div class="gb" role="dialog" aria-label="Gallery"><div class="gh"><h3>Gallery</h3><span class="gc"></span><button class="b s ga">Add pictures</button><button class="x" aria-label="Close the gallery">\u00d7</button></div><div class="gg"></div></div>';document.body.append(galBox);
+  galIn=galE('input');galIn.type='file';galIn.accept='image/*';galIn.multiple=true;galIn.hidden=true;galBox.append(galIn);galIn.onchange=()=>{const f=[...galIn.files];galIn.value='';galAdd(f)};
+  galBox.onclick=e=>{if(e.target===galBox||e.target.closest('.gh .x'))galClose();else if(e.target.closest('.ga'))galIn.click()};
+  addEventListener('keydown',e=>{if(e.key=='Escape'&&galBox.classList.contains('on')&&!LB.classList.contains('on')){e.stopImmediatePropagation();galClose()}},true)}
+ galDraw();galBox.classList.add('on')}
+
 let S=fresh();
-try{Object.assign(S,JSON.parse(sessionStorage.getItem('codex')))}catch(e){}
+try{Object.assign(S,JSON.parse(sessionStorage.getItem('codex')))}catch(e){}S.gal=cleanGal(S.gal);
 const save=()=>{if(window.VIEW)return window.VIEWSAVE&&window.VIEWSAVE();try{sessionStorage.setItem('codex',JSON.stringify(S))}catch(e){}};
 const list=(k,g)=>g===''||g==null?S[k]:S[k][+g].items;
 const ent=c=>list(c.dataset.k,c.dataset.g)[+c.dataset.i];
@@ -425,7 +468,7 @@ document.addEventListener('input',e=>{const t=e.target,c=t.closest('[data-k]'),d
  else if(t.id=='ta'&&ref)ref.d=t.innerHTML;
  save()});
 
-let tgt;const A={img(b){tgt=ent(b.closest('[data-k]'));$('#ein').click()},
+let tgt;const A={gal(){galOpen()},img(b){tgt=ent(b.closest('[data-k]'));$('#ein').click()},
  v(b){document.body.dataset.v=b.dataset.v;document.querySelectorAll('[data-act=v]').forEach(x=>x.classList.toggle('on',x==b))},
  imp(){$('#impf').click()},pup(){$('#pin').click()},
  adj(){const on=pf.classList.toggle('adj');$('#adj').classList.toggle('on',on);$('#zr').style.display=on?'block':'none'},
@@ -451,7 +494,7 @@ const M={characterName:'name',titles:'title',race:'race',level:'level',age:'age'
 function migrate(d){const s=fresh();for(const k in M)s.f[M[k]]=d[k]||'';
  ['history','goals'].forEach(k=>s.f[k]=new DOMParser().parseFromString(d[k]||'','text/html').body.textContent);return s}
 $('#impf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{try{const j=JSON.parse(r.result);S=j.v>=3?Object.assign(fresh(),j.data):migrate(j.data||j);save();init();toast('Character imported')}catch(x){toast('Invalid file')}};
+ r.onload=()=>{try{const j=JSON.parse(r.result);S=j.v>=3?Object.assign(fresh(),j.data):migrate(j.data||j);S.gal=cleanGal(S.gal);save();init();toast('Character imported')}catch(x){toast('Invalid file')}};
  r.readAsText(f);e.target.value=''};
 
 const sz=el=>{const cs=getComputedStyle(el),ls=parseFloat(cs.letterSpacing)||0,tx=cs.textTransform=='uppercase'?(el.value||'0').toUpperCase():(el.value||'0'),c=(sz.c=sz.c||document.createElement('canvas').getContext('2d'));if(!c){el.style.width=Math.max(2,tx.length+1)+'ch';return}c.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;el.style.width=Math.ceil(c.measureText(tx).width+ls*tx.length)+10+'px'};
@@ -4331,6 +4374,9 @@ const NTX={MAXP:6000,MAXS:800,MAXQ:1500,
    tokBudget: all token images of one scene together; the scene travels as one sealed message (4.5M characters = about 3.37M of JSON), so what the map picture (up to 2.6M), 16000 tiles (about 0.25M) and night (about 0.08M) leave over is the room for tokens. */
 const TOKSZ=20,TOKMAX=80000,tokBudget=sc=>Math.max(300000,Math.min(1600000,2950000-((sc&&sc.img)||'').length)),
  tokFit=(sc,ti,u)=>{let n=u.length;for(const k in ti)n+=ti[k].length;return n<=tokBudget(sc)};
+// A token picture sent by a player: a JPEG within one token's limit that still fits the scene's budget.
+// (jpeg lives inside CX, which is declared after this code: fine, it is only called later)
+const tokPicOk=(sc,u)=>CX.jpeg(u,TOKMAX)&&tokFit(sc,sc.ti,u);
 
 const CX=(()=>{
 const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>AB[x%AB.length]).join('');
@@ -4524,7 +4570,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const btn=(x,f)=>{const b=el('button','b',x);b.onclick=f;return b};
 const say=m=>{status=m;render()};
 const cardOf=(sh,cb)=>{const c={};for(const k in FK)c[k]=ST(sh.f[k],FK[k]);redraw(sh.portrait&&sh.portrait.src,t=>{c.th=t;cb(c)})};
-const out=(sh,cb)=>{const o=JSON.parse(JSON.stringify(sh,(k,v)=>k=='big'?undefined:v));if(o.portrait)shrink(o.portrait.src,t=>{o.portrait.src=t;cb(o)});else cb(o)};
+const out=(sh,cb)=>{const o=JSON.parse(JSON.stringify(sh,(k,v)=>k=='big'||k=='gal'?undefined:v));if(o.portrait)shrink(o.portrait.src,t=>{o.portrait.src=t;cb(o)});else cb(o)};
 const slotOk=(a)=>Array.isArray(a)?a.filter(x=>typeof x=='string').map(x=>ST(x,8)).slice(0,20):[];
 async function leave(){if(role=='pl'&&host&&host.open){try{host.send(await seal({t:'leave'}));await host.flush()}catch(e){}}reset()}
 function reset(){cloudStop();exitView(1);closeMap();pscene=null;scenes=[];if(role=='pl'&&S.cmp&&!S.cmp.banned){delete S.cmp;try{save()}catch(e){}}try{peer&&peer.destroy()}catch(e){}peer=host=camp=role=null;members=new Map();cards=[];sessionStorage.removeItem('codexjoin');clearTimeout(jt);say('')}
@@ -4557,7 +4603,7 @@ async function onGM(c,m){const pid=ST(m.pid,16);let mem;
  else if(m.t=='tm')gmMove(mem,m)
  else if(m.t=='ms')gmRelay(mem,m,'mr')
  else if(m.t=='pg')gmRelay(mem,m,'pr')
- else if(m.t=='ta')gmAdd(mem)
+ else if(m.t=='ta')gmAdd(mem,m)
  else if(m.t=='dx'||m.t=='ir')dxGM(mem,m)
  else if(m.t=='unview')c._w=null
  else if(m.t=='leave'){for(const[pid,x]of members)if(x===mem)members.delete(pid);bcast();persist();setTimeout(()=>c.close(),200)}}
@@ -4580,12 +4626,12 @@ function onPL(m){if(m.t=='kicked'){if(mine().cmp)mine().cmp.banned=1;reset();ret
  else if(m.t=='ini'||m.t=='dr')dxPL(m)
  else if(m.t=='deny')say('Not allowed: that player has not shared their sheet with you.')
  else if(m.t=='sheet'){const sh=cleanSheet(m.s,clean);if(!sh)return;
-  if(m.mine){sh.cmp=mine().cmp;if(window.VIEW)MINE=sh;else{S=sh;init()}try{sessionStorage.setItem('codex',JSON.stringify(sh))}catch(e){}}
+  if(m.mine){sh.cmp=mine().cmp;sh.gal=mine().gal;if(window.VIEW)MINE=sh;else{S=sh;init()}try{sessionStorage.setItem('codex',JSON.stringify(sh))}catch(e){}}
   else if(m.live&&window.VIEW==ST(m.slot,8)){const keep=S;S=sh;init()}
   else if(!m.live){enterView(ST(m.slot,8),sh,false,ST(m.name,40))}}}
 async function sendSheet(){if(role=='pl'&&host&&host.open)out(mine(),async o=>host.send(await seal({t:'sheet',s:o})))}
 async function sendShare(){sessionStorage.setItem('codexallow',JSON.stringify([...myAllow]));if(role=='pl'&&host&&host.open)host.send(await seal({t:'share',a:[...myAllow]}))}
-setInterval(()=>{if(!role||window.VIEW)return;MINE=S;const j=JSON.stringify(S,(k,v)=>k=='big'?undefined:v);if(j!==last){last=j;role=='pl'&&sendSheet()}},1500);
+setInterval(()=>{if(!role||window.VIEW)return;MINE=S;const j=JSON.stringify(S,(k,v)=>k=='big'||k=='gal'?undefined:v);if(j!==last){last=j;role=='pl'&&sendSheet()}},1500);
 /* ---- UI (all remote text is shown with textContent only) ---- */
 function card(x){const c=x.c,d=el('div','cc'+(x.on?'':' off'));d.append(el('span','dot'));d.onclick=()=>{mapBack=0;openCard(x)};const im=el('img');if(c.th)im.src=c.th;d.append(im);const r=el('div');r.append(el('div','nm2',c.name||'Unnamed'),el('div','sub',[c.race,c.level&&'Lv '+c.level,x.gm&&'GM',(role=='pl'&&!x.me&&!x.can)&&'private'].filter(Boolean).join(' - ')));
  const b=el('div','bar'),i=el('i'),pc=parseFloat(c.mhp)>0?Math.max(0,Math.min(100,parseFloat(c.hp)/parseFloat(c.mhp)*100)):0;i.style.width=pc+'%';if(pc<25)i.className='low';b.append(i);
@@ -4614,36 +4660,46 @@ const fogSave=sc=>{fogCells(sc)};
 const blk=(sc,x,y)=>{const[W,H]=WH(sc);return Math.floor(Math.max(0,Math.min(H-1,y))/B)*Math.ceil(W/B)+Math.floor(Math.max(0,Math.min(W-1,x))/B)};
 const seen=(sc,t,mem)=>!(sc.fog&&sc.fog.on)||(mem&&t.slot&&t.slot===mem.slot)||fogSeen(sc,t.x,t.y);
 function forMem(sc,mem){const tk=sc.tk.filter(t=>seen(sc,t,mem)),ti={};tk.forEach(t=>{if(sc.ti[t.id]&&tokFit(sc,ti,sc.ti[t.id]))ti[t.id]=sc.ti[t.id]});return{tk,ti}}
-/* The blocks a player gets (32 px JPEGs) for a list of block numbers that lie in one 128 px region: the region is drawn once (map picture, tiles, then black outside the revealed cells) and read back once, and each block is cut out and encoded on a small canvas. Returns [[block, url]...], or null while the map picture is still loading. A canvas and a read-back per block was the slow part */
-function chunkBlocks(sc,list){const im=sc.img?imgOf(sc.img):null;if(sc.img&&!im)return null;const[W,H]=WH(sc),bw=Math.ceil(W/B),kk=':'+(sc.img?sc.img.length:0)+':',tk=tlKey(sc)+fogKey(sc),out=[],todo=[];
+/* The blocks a player gets (32 px JPEGs) for a list of block numbers that lie in one region: the region is drawn once (map picture, then black outside the revealed cells) and read back once, and each block is cut out and encoded on a small canvas. Tiles are not in the blocks: the player draws them itself from the cells it is sent. Returns [[block, url]...], or null while the map picture is still loading */
+function chunkBlocks(sc,list){const im=sc.img?imgOf(sc.img):null;if(sc.img&&!im)return null;const[W,H]=WH(sc),bw=Math.ceil(W/B),kk=':'+(sc.img?sc.img.length:0)+':',tk=fogKey(sc),out=[],todo=[];
  for(const i of list){const u=ckc.get(sc.id+kk+i+tk);u?out.push([i,u]):todo.push(i)}
  if(!todo.length)return out;
  const x0=Math.min(...todo.map(i=>i%bw))*B,y0=Math.min(...todo.map(i=>Math.floor(i/bw)))*B,w=(Math.max(...todo.map(i=>i%bw))+1)*B-x0,h=(Math.max(...todo.map(i=>Math.floor(i/bw)))+1)*B-y0,
   c=ckv.r||(ckv.r=document.createElement('canvas'));c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});if(!x)return null;
  x.fillStyle='#101010';x.fillRect(0,0,w,h);if(im){const sx=im.naturalWidth/W,sy=im.naturalHeight/H;x.drawImage(im,x0*sx,y0*sy,w*sx,h*sy,0,0,w,h)}
- tlBake(x,sc,x0,y0,w,h);if(tlBM){tlBM=0;ckv.m=1;return null}fogMask(x,sc,x0,y0,w,h);
+ fogMask(x,sc,x0,y0,w,h);
  const d=x.getImageData(0,0,w,h),o=ckv.o||(ckv.o=document.createElement('canvas')),ox=o.getContext('2d',{willReadFrequently:true});o.width=o.height=B;
  for(const i of todo){const X=(i%bw)*B-x0,Y=Math.floor(i/bw)*B-y0;ox.putImageData(d,-X,-Y,X,Y,B,B);const u=o.toDataURL('image/jpeg',.82);if(ckc.size>6000)ckc.clear();ckc.set(sc.id+kk+i+tk,u);out.push([i,u])}
  return out}
 
-/* One queue per player (c._cq): blocks are made a region at a time (see chunkBlocks; the region grows while baking is quick and shrinks when it takes over 60 ms, at most 4x4 blocks when the scene has tiles), a block asked for again before it is sent is made once, the page gets control back every 8 ms of work, and a block hidden again meanwhile is not sent (the hide message already went out) */
-function sendChunks(c,sc,list){const bits=fogBits(sc),q=c._cq&&c._cq.sc===sc?c._cq:(c._cq={sc,s:new Set(),p:null});(list||[...bits.keys()].filter(i=>bits[i])).forEach(i=>q.s.add(i));return q.p||(q.p=chunkRun(c,q))}
-async function chunkRun(c,q){await 0;const sc=q.sc,bw=Math.ceil(WH(sc)[0]/B);let add=[],t=performance.now(),rb=2;const fl=async()=>{if(add.length){const a=add;add=[];c.send(await seal({t:'fg',id:sc.id,add:a}))}};
- try{for(;;){while(q.s.size){const i=q.s.values().next().value,n=1<<rb,rx=Math.floor(i%bw/n),ry=Math.floor(Math.floor(i/bw)/n),g=[];
+/* One queue per player (c._cq) of what has to be sent: picture blocks (a block asked for again before it is sent is made once), fog cells and tile cells that changed (a set, so a cell that changed ten times is sent once) and blocks that were hidden. Blocks are made a region at a time (see chunkBlocks; the region grows while baking is quick and shrinks when it takes over 60 ms), the page gets control back every 8 ms of work, and a block hidden again meanwhile is not sent. Everything that is waiting leaves in ONE message (t:'bt') read from the scene as it is now, which the player applies in one go; only a very big reveal (a join) is cut into messages of about 2 MB. A scene without a map picture has no blocks at all: the player paints the revealed cells itself */
+function sendChunks(c,sc,list,x){const bits=fogBits(sc),q=c._cq&&c._cq.sc===sc?c._cq:(c._cq={sc,s:new Set(),k:new Set(),d:new Set(),t:{g:new Set(),o:new Set(),z:new Set()},p:null});
+ if(sc.img)(list||[...bits.keys()].filter(i=>bits[i])).forEach(i=>q.s.add(i));
+ if(x){(x.del||[]).forEach(i=>q.d.add(i));(x.cells||[]).forEach(k=>q.k.add(k));for(const l of'goz')(x.tl&&x.tl[l]||[]).forEach(k=>q.t[l].add(k))}
+ return q.p||(q.p=chunkRun(c,q))}
+async function chunkRun(c,q){await 0;const sc=q.sc,bw=Math.ceil(WH(sc)[0]/B),more=()=>q.s.size||q.k.size||q.d.size||q.t.g.size||q.t.o.size||q.t.z.size;let add=[],sz=0,t=performance.now(),rb=2;
+ const fl=async()=>{const C=fogCells(sc),bits=fogBits(sc),ca=[],cd=[],d={g:{},o:{},z:{}},del=[...q.d].filter(i=>!bits[i]);let n=0;
+  for(const k of q.k)if(C[k]===1){ca.push(k);for(const l of'goz'){const v=sc.tl&&sc.tl[l][k];if(v){d[l][k]=v;n++}}}else cd.push(k);
+  for(const l of'goz')for(const k of q.t[l])if(C[k]===1){d[l][k]=sc.tl&&sc.tl[l][k]||0;n++}
+  q.k.clear();q.d.clear();q.t.g.clear();q.t.o.clear();q.t.z.clear();
+  if(!add.length&&!ca.length&&!cd.length&&!del.length&&!n)return;
+  const m={t:'bt',id:sc.id,add};add=[];sz=0;if(del.length)m.del=del;if(ca.length)m.ca=ca;if(cd.length)m.cd=cd;if(n)m.d=d;c.send(await seal(m))};
+ try{for(;;){
+  while(q.s.size){const i=q.s.values().next().value,n=1<<rb,rx=Math.floor(i%bw/n),ry=Math.floor(Math.floor(i/bw)/n),g=[];
    for(let r=ry*n;r<ry*n+n;r++)for(let k=rx*n;k<rx*n+n&&k<bw;k++)q.s.delete(r*bw+k)&&g.push(r*bw+k);
    if(scenes[act]!==sc)continue;const bits=sc.fog&&sc.fog.on?fogBits(sc):0,live=bits?g.filter(j=>bits[j]):g,t0=performance.now(),o=live.length&&chunkBlocks(sc,live),dt=performance.now()-t0;
-   if(o&&o.length>n)rb=dt>60?Math.max(0,rb-1):dt<25?Math.min(sc.tl?2:3,rb+1):rb;
-   if(!o){const m=ckv.m;ckv.m=0;if(live.length&&(sc.img||m))setTimeout(()=>sendChunks(c,sc,live),m?0:400);if(m)await new Promise(r=>setTimeout(r));continue}
-   add.push(...o);if(add.length>=60||performance.now()-t>8){await fl();await new Promise(r=>setTimeout(r));t=performance.now()}}
-  await fl();if(!q.s.size)return}}finally{q.p=null}}
+   if(o&&o.length>n)rb=dt>60?Math.max(0,rb-1):dt<25?Math.min(3,rb+1):rb;
+   if(!o){if(live.length)setTimeout(()=>sendChunks(c,sc,live),400);continue}   // the map picture is still loading
+   add.push(...o);o.forEach(e=>sz+=e[1].length);if(sz>2000000)await fl();if(performance.now()-t>8){await new Promise(r=>setTimeout(r));t=performance.now()}}
+  await fl();if(!more())return}}finally{q.p=null}}
 
-async function sendScene(c){iniTo(c);const sc=scenes[act];if(role!='gm'||!sc||!c.open)return;const f=sc.fog&&sc.fog.on,v=forMem(sc,memOf(c));c._ti=new Set(Object.keys(v.ti));c.send(await seal({t:'scene',s:{...sc,init:void 0,img:f?'':sc.img,tl:f?void 0:sc.tl,tk:v.tk,ti:v.ti,fog:{on:f?1:0,r:'',c:f?fogCells(sc):void 0}}}));if(f)sendChunks(c,sc)}
+async function sendScene(c){iniTo(c);const sc=scenes[act];if(role!='gm'||!sc||!c.open)return;const f=sc.fog&&sc.fog.on,v=forMem(sc,memOf(c));c._ti=new Set(Object.keys(v.ti));c.send(await seal({t:'scene',s:{...sc,init:void 0,img:f?'':sc.img,tl:f?tlRev(sc):sc.tl,tk:v.tk,ti:v.ti,fog:{on:f?1:0,r:'',c:f?fogCells(sc):void 0}}}));if(f)sendChunks(c,sc)}
 async function sceneAll(){for(const m of members.values())m.conn&&m.conn.open&&sendScene(m.conn)}
 async function sendDelta(){const sc=scenes[act];if(role!='gm'||!sc)return;iniSync();for(const m of members.values()){const c=m.conn;if(!c||!c.open)continue;const v=forMem(sc,m),ti={};c._ti=c._ti||new Set();for(const k in v.ti)if(!c._ti.has(k)){ti[k]=v.ti[k];c._ti.add(k)}c.send(await seal({t:'sd',id:sc.id,g:sc.g,tk:v.tk,ti}))}}
 async function fogSync(rev,hid){const sc=scenes[act];if(role!='gm'||!sc)return;for(const m of members.values()){const c=m.conn;if(!c||!c.open)continue;if(hid.length)c.send(await seal({t:'fg',id:sc.id,del:hid}));if(rev.length)await sendChunks(c,sc,rev)}sendDelta()}
 const changed=()=>{drawMap();sendDelta();saveScenes();commitSoon()};
 function gmMove(mem,m){const sc=scenes[act],t=sc&&sc.tk.find(x=>x.id===ST(m.id,12));if(!t||!t.slot||t.slot!==mem.slot)return;const[W,H]=WH(sc),[x,y]=snapPt(sc.g,num(m.x,0,W-.01,t.x),num(m.y,0,H-.01,t.y));t.x=Math.max(0,Math.min(W,x));t.y=Math.max(0,Math.min(H,y));changed()}
-function gmAdd(mem){const sc=scenes[act];if(!sc||!mem.card||sc.tk.some(t=>t.slot===mem.slot))return;const[W,H]=WH(sc),id=rnd(8);sc.tk.push({id,x:W/2,y:H/2,sz:1,rot:0,name:mem.card.name||'Unnamed',slot:mem.slot,cond:[]});changed();charPic(mem.slot,mem.card.th,sc,u=>{if(sc.tk.some(k=>k.id===id)){sc.ti[id]=u;changed()}})}
+function gmAdd(mem,m){const sc=scenes[act];if(!sc||!mem.card||sc.tk.some(t=>t.slot===mem.slot)||m.s!=null&&m.s!==mem.slot)return;const[x,y]=freeSpot(sc),id=rnd(8);sc.tk.push({id,x,y,sz:1,rot:0,name:mem.card.name||'Unnamed',slot:mem.slot,cond:[]});if(tokPicOk(sc,m.img))sc.ti[id]=m.img;else if(mem.card.th)sc.ti[id]=mem.card.th;changed()}
 const P2=a=>Array.isArray(a)&&a.length==2?[num(a[0],-500,6000,0),num(a[1],-500,6000,0)]:null;
 async function bcastMap(o,except){const m=await seal(o);for(const x of members.values())if(x.conn&&x.conn.open&&x.conn!==except)x.conn.send(m)}
 function remote(o){const s=ST(o.s,8);if(o.t=='mr'){if(o.x)delete rem[s];else{const a=P2(o.a),b=P2(o.b);if(a&&b)rem[s]={a,b,n:ST(o.n,30),t:Date.now()}}}else{const q=P2(o.p);if(q){pings.push({x:q[0],y:q[1],t:Date.now(),c:hue(s),n:ST(o.n,30)});if(pings.length>20)pings.shift()}}animKick()}
@@ -4671,7 +4727,7 @@ function tokImg(im,sc){const m=Math.min(im.naturalWidth,im.naturalHeight),used=O
 
 const sf=mkF('.json,application/json',f=>{const r=new FileReader();r.onload=()=>{try{const s=cleanScene(JSON.parse(r.result).scene);if(s){s.id=rnd(8);scenes.push(s);act=scenes.length-1;fit();mapUI();drawMap();sceneAll();saveScenes()}}catch(e){}};r.readAsText(f)});
 function addImgTok(f,wx,wy){const sc=scenes[act];if(!sc)return;toImg(f,im0=>cropPick(im0,im=>{const[W,H]=WH(sc),id=rnd(8);sc.tk.push({id,x:wx??W/2,y:wy??H/2,sz:1,rot:0,name:ST(f.name.replace(/\.[^.]+$/,''),30),slot:'',cond:[]});sc.ti[id]=tokImg(im,sc);sel=id;mapUI();changed()}))}
-function addCharTok(id){const sc=scenes[act],c=cards.find(x=>x.id===id);if(!sc||!c)return;const[W,H]=WH(sc),t=rnd(8);sc.tk.push({id:t,x:W/2,y:H/2,sz:1,rot:0,name:c.c.name||'Unnamed',slot:id,cond:[]});changed();charPic(id,c.c.th,sc,u=>{if(sc.tk.some(k=>k.id===t)){sc.ti[t]=u;changed()}})}
+function addCharTok(id){const sc=scenes[act],c=cards.find(x=>x.id===id);if(!sc||!c)return;charCrop(id,c.c.th,im=>{const[x,y]=freeSpot(sc),t=rnd(8);sc.tk.push({id:t,x,y,sz:1,rot:0,name:c.c.name||'Unnamed',slot:id,cond:[]});if(im)sc.ti[t]=tokImg(im,sc);changed()})}
 function newScene(){scenes.push({id:rnd(8),name:'Scene '+(scenes.length+1),w:0,h:0,img:'',g:{t:'sq',s:70,ox:0,oy:0,c:'#ffffff',o:.4,sn:3,ft:5},tk:[],ti:{},fog:{on:0,r:''}});act=scenes.length-1;sel=null;mapUI();fit();drawMap();sceneAll();saveScenes()}
 function delScene(){if(!scenes.length||!confirm('Delete this scene?'))return;scenes.splice(act,1);act=Math.max(0,act-1);sel=null;fit();mapUI();drawMap();sceneAll();saveScenes()}
 function renameScene(){const sc=scenes[act],n=sc&&prompt('Scene name',sc.name);if(n){sc.name=ST(n,40)||sc.name;mapUI();saveScenes()}}
@@ -4736,7 +4792,7 @@ function mapUI(){const gm=role=='gm',sc=curScene();mtb.replaceChildren();rail.re
   if(menuOn){const m=el('div','mmenu');[['Rename scene',renameScene],['Delete scene',delScene],['Load map image',()=>mf.click()],['Save scene file',exportScene],['Open scene file',()=>sf.click()]].forEach(([t,f])=>m.append(btn(t,()=>{menuOn=false;mapUI();f()})));mtb.append(m)}}
  else mtb.append(el('span','sub',sc?sc.name:'No map has been shared yet'));
  mtb.append(el('span','sp'),namesBtn(),...dxTop());
- if(!gm&&sc&&mySlot&&!sc.tk.some(t=>t.slot&&t.slot===mySlot))mtb.append(btn('Place my token',()=>seal({t:'ta'}).then(m=>host&&host.open&&host.send(m))));
+ if(!gm&&sc&&mySlot&&!sc.tk.some(t=>t.slot&&t.slot===mySlot))mtb.append(btn('Place my token',()=>charCrop(mySlot,((cards.find(x=>x.me)||{}).c||{}).th,im=>seal({t:'ta',s:mySlot,img:im?tokImg(im,sc):void 0}).then(m=>host&&host.open&&host.send(m)))));
  if(gm)mtb.append(ib('↶','Undo (Ctrl+Z)',()=>undoRedo(-1)),ib('↷','Redo (Ctrl+Y)',()=>undoRedo(1)));
  mtb.append(ib('⤢','Fit map to screen',()=>{fit();drawMap()}));if(gm)mtb.append(ib('☰','Show or hide the side panel',()=>{sideOn=!sideOn;mapUI();fit();drawMap()}));
  const rt=(id,title,off)=>{const b=el('button','rt'+(tool==id?' on':'')+(off?' dis':''));b.innerHTML=IC[id];b.title=title;b.onclick=()=>{if(!off)setTool(id)};rail.append(b)};
@@ -4764,8 +4820,8 @@ function closeMap(){hideInfo();mapOpen=false;mp.classList.remove('on')}
 function drawMap(){if(!mapOpen)return;const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
  const x=cv.getContext&&cv.getContext('2d');if(!x)return;x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#050505';x.fillRect(0,0,w,h);const sc=curScene();if(!sc){x.fillStyle='#777';x.font='16px serif';x.textAlign='center';x.fillText(role=='gm'?'Create a scene to begin':'The GM has not shared a map yet',w/2,h/2);return}
  const[W,H]=WH(sc),fogOn=sc.fog&&sc.fog.on,g=sc.g,now=Date.now();x.setTransform(dpr*view.k,0,0,dpr*view.k,dpr*view.x,dpr*view.y);const EX=edgeOf(sc);x.fillStyle='#101010';x.fillRect(EX[0],EX[1],EX[2]-EX[0],EX[3]-EX[1]);
- if(fogOn&&role!='gm'){x.fillStyle='#000';x.fillRect(0,0,W,H);const bw=Math.ceil(W/B);pfog.forEach((im,i)=>{if(im.complete&&im.naturalWidth)x.drawImage(im,(i%bw)*B,Math.floor(i/bw)*B,B,B)})}else{const im=imgOf(sc.img);if(im)x.drawImage(im,0,0,W,H)}
- drawTiles(x,sc,W,H);const fgc=fogClip(x,sc);if(g.t!='none'){x.globalAlpha=g.o;x.strokeStyle=g.c;x.lineWidth=1/view.k;x.beginPath();const s=g.s;
+ if(fogOn&&role!='gm'){x.fillStyle='#000';x.fillRect(0,0,W,H);x.fillStyle='#101010';x.fill(fogPath(sc));pfDraw(x,sc)}else{const im=imgOf(sc.img);if(im)x.drawImage(im,0,0,W,H)}
+ const tgc=fogClip(x,sc);drawTiles(x,sc,W,H);tgc&&x.restore();const fgc=fogClip(x,sc);if(g.t!='none'){x.globalAlpha=g.o;x.strokeStyle=g.c;x.lineWidth=1/view.k;x.beginPath();const s=g.s;
   if(g.t=='sq'){for(let a=EX[0];a<=EX[2]+1e-6;a+=s){x.moveTo(a,EX[1]);x.lineTo(a,EX[3])}for(let b=EX[1];b<=EX[3]+1e-6;b+=s){x.moveTo(EX[0],b);x.lineTo(EX[2],b)}}
   else{const R=s/SQ3,r0=Math.floor(-g.oy/(1.5*R))-1,r1=Math.ceil((H-g.oy)/(1.5*R))+1;for(let r=r0;r<=r1;r++){const q0=Math.floor(-g.ox/s-r/2)-1,q1=Math.ceil((W-g.ox)/s-r/2)+1;for(let q=q0;q<=q1;q++){const cx=g.ox+s*(q+r/2),cy=g.oy+1.5*R*r;for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30),px=cx+R*Math.cos(a),py=cy+R*Math.sin(a);i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath()}}}
   x.stroke();x.globalAlpha=1}
@@ -4904,7 +4960,7 @@ const inScene=(sc,a,b)=>{const[W,H]=WH(sc),g=sc.g,[x,y]=ctr(g,a,b),w=g.s/2,h=g.t
 function tlBrush(sc,wx,wy,n){const g=sc.g,s=g.s,hex=g.t=='hex',[a0,b0]=hex?hexOf(g,wx,wy):[Math.floor((wx-g.ox)/s),Math.floor((wy-g.oy)/s)],o=[];
  if(n<2){inScene(sc,a0,b0)&&o.push([a0,b0]);return o}const r=Math.ceil(n/2)+1;for(let b=b0-r;b<=b0+r;b++)for(let a=a0-r;a<=a0+r;a++){const[cx,cy]=ctr(g,a,b);if(Math.hypot(cx-wx,cy-wy)<n/2*s&&inScene(sc,a,b))o.push([a,b])}return o}
 function tlSet(sc,l,a,b,v){const key=a+','+b,M=sc.tl[l],had=key in M;if(v){if(!had&&cnt(sc.tl)>=TLX.CAP)return 0;if(M[key]===v)return 1;M[key]=v;had||bump(sc.tl,1)}else{if(!had)return 1;delete M[key];bump(sc.tl,-1)}
- tq[l].set(key,v);tlDirty(sc,l,a,b);clearTimeout(tqT);tqT=setTimeout(tlSend,300);return 1}
+ tq[l].set(key,v);tlDirty(sc,l,a,b);tqT||(tqT=setTimeout(tlSend,150));return 1}
 const pick=a=>a[Math.random()*a.length|0];
 function tlStamp(wx,wy){const st=tls,sc=st.sc,hex=sc.g.t=='hex',cells=tlBrush(sc,wx,wy,tlS.sz);if(!cells.length)return;
  if(tool=='te'){for(const[a,b]of cells)for(const l of'goz')if(tlS.el=='a'||tlS.el==l)tlSet(sc,l,a,b,0);return}
@@ -4920,17 +4976,16 @@ function tlBegin(e){const sc=curScene();if(!sc.tl)sc.tl={g:{},o:{},z:{}};tlNote=
  tls={sc,last:null,spin:Math.random()*360,done:new Set(),lim:0,cx:e.clientX,cy:e.clientY,t:Date.now()};
  tls.iv=setInterval(()=>{if(!tls||!tlS.scat||tool!='tp'||Date.now()-tls.t<70)return;tls.spin+=7;tlStamp(...toW({clientX:tls.cx,clientY:tls.cy}));drawMap()},80);tlMove(wx,wy);drawMap()}
 function tlEnd(){if(!tls)return;clearInterval(tls.iv);tls=null;tlSend();saveScenes();commit();mapUI()}
-/* ---- sync: batched, only changed cells; with fog of war the tiles travel baked into the revealed 32 px blocks and nothing else ---- */
+/* ---- sync: batched, only changed cells; with fog of war only the cells that are revealed are sent (a batch, see chunkRun; the player draws them itself) ---- */
 const tlChain=(c,f)=>{c._ts=(c._ts||Promise.resolve()).then(f).catch(()=>{})};
 function blocksOf(sc,l,key){const[a,b]=key.split(',').map(Number),[x0,y0,x1,y1]=tlBox(sc.g,l,a,b),[W,H]=WH(sc),bw=Math.ceil(W/B),bh=Math.ceil(H/B),o=[];
  for(let j=Math.max(0,Math.floor(y0/B));j<=Math.min(bh-1,Math.floor(y1/B));j++)for(let i=Math.max(0,Math.floor(x0/B));i<=Math.min(bw-1,Math.floor(x1/B));i++)o.push(j*bw+i);return o}
 function tlSend(){clearTimeout(tqT);tqT=0;const sc=scenes[act],q=tq;tq={g:new Map(),o:new Map(),z:new Map()};if(role!='gm'||!sc||!(q.g.size+q.o.size+q.z.size))return;TK.set(sc,++tvc);
- if(sc.fog&&sc.fog.on){const bits=fogBits(sc),bl=new Set();for(const l of'goz')for(const k of q[l].keys())blocksOf(sc,l,k).forEach(i=>bits[i]===1&&bl.add(i));
-  if(bl.size)for(const m of members.values())if(m.conn&&m.conn.open){const c=m.conn,list=[...bl];tlChain(c,()=>sendChunks(c,sc,list))}return}
+ if(sc.fog&&sc.fog.on){const tl={g:[...q.g.keys()],o:[...q.o.keys()],z:[...q.z.keys()]};for(const m of members.values())if(m.conn&&m.conn.open){const c=m.conn;tlChain(c,()=>sendChunks(c,sc,[],{tl}))}return}
  const all=[];for(const l of'goz')for(const[k,v]of q[l])all.push([l,k,v]);const batches=[];for(let i=0;i<all.length;i+=1500){const d={};all.slice(i,i+1500).forEach(([l,k,v])=>(d[l]=d[l]||{})[k]=v);batches.push(d)}
  for(const m of members.values())if(m.conn&&m.conn.open){const c=m.conn;tlChain(c,async()=>{for(const d of batches)c.send(await seal({t:'td',id:sc.id,d}))})}}
-function tlIn(m){const sc=pscene;if(!sc||ST(m.id,12)!==sc.id||(sc.fog&&sc.fog.on)||!m.d||typeof m.d!='object')return;if(!sc.tl)sc.tl={g:{},o:{},z:{}};let n=cnt(sc.tl);
- for(const l of'goz'){const d=m.d[l];if(!d||typeof d!='object')continue;const M=sc.tl[l];for(const k of Object.keys(d)){const v=d[k];if(!TLX.cell(l,k,v))continue;if(v===0){if(k in M){delete M[k];n--;bump(sc.tl,-1)}}else{if(!(k in M)){if(n>=TLX.CAP)continue;n++;bump(sc.tl,1)}M[k]=v}const[a,b]=k.split(',').map(Number);tlDirty(sc,l,a,b)}}drawMap()}
+function tlIn(m){const sc=pscene;if(!sc||ST(m.id,12)!==sc.id||!m.d||typeof m.d!='object')return;if(!sc.tl)sc.tl={g:{},o:{},z:{}};let n=cnt(sc.tl);const F=sc.fog&&sc.fog.on?sc.fog.c||{}:0;
+ for(const l of'goz'){const d=m.d[l];if(!d||typeof d!='object')continue;const M=sc.tl[l];for(const k of Object.keys(d)){const v=d[k];if(!TLX.cell(l,k,v)||F&&v!==0&&F[k]!==1)continue;if(v===0){if(k in M){delete M[k];n--;bump(sc.tl,-1)}}else{if(!(k in M)){if(n>=TLX.CAP)continue;n++;bump(sc.tl,1)}M[k]=v}const[a,b]=k.split(',').map(Number);tlDirty(sc,l,a,b)}}drawMap()}
 /* ---- hooks into the existing map code ---- */
 {const _ss=sendScene;sendScene=function(c){const p=(c._ts||Promise.resolve()).then(()=>_ss(c)).catch(()=>{});c._ts=p;return p};
  const _sd=sendDelta;sendDelta=function(){const p=_sd(),sc=scenes[act];if(role=='gm'&&sc&&sc.tl&&TGS.has(sc)&&TGS.get(sc)!==gsig(sc.g)){TGS.set(sc,gsig(sc.g));TK.set(sc,++tvc);if(sc.fog&&sc.fog.on){clearTimeout(tlGT);tlGT=setTimeout(sceneAll,500)}}return p};
@@ -5027,8 +5082,8 @@ Object.assign(IC,{tp:'<svg viewBox="0 0 24 24"><path d="M4 20c3 0 4-1 4-3 0-2 2-
   b.append(qw,cs,pal,sel);if(tlNote)b.append(el('div','tnote',tlNote));b.append(el('div','sub',tlCount(sc.tl)+' of '+TLX.CAP+' cells painted'));tlUpd();tlFlt(q.value,cs.value,zt?'z':'');pal.scrollTop=tlScroll});
  side.insertBefore(side.lastChild,side.firstChild)}}
 /* ===== Fog of war, one grid cell at a time. fog.c = {"a,b":1} for every revealed cell (the same cell keys as tiles, so hex cells are axial q,r).
-   Old scenes (fog.r: 32 px blocks) are converted the first time they are used. Players never get the map: they get 32 px blocks that are black outside the revealed cells,
-   plus the list of revealed cells (to draw the grid only there). Tokens are sent only when their cell is revealed. ===== */
+   Old scenes (fog.r: 32 px blocks) are converted the first time they are used. Players never get the map: they get 32 px picture blocks that are black outside the revealed cells (no tiles in them),
+   plus the list of revealed cells (to draw the grid only there) and the tiles of the revealed cells, which the player draws itself. Tokens are sent only when their cell is revealed. ===== */
 const FV=new WeakMap(),FB=new WeakMap(),FP=new WeakMap();let fogNote='';
 const fv=sc=>FV.get(sc)||0,fogTouch=sc=>FV.set(sc,fv(sc)+1),fogKey=sc=>':f'+fv(sc)+gsig(sc.g);
 const cellAt=(g,x,y)=>g.t=='hex'?hexOf(g,x,y):[Math.floor((x-g.ox)/g.s),Math.floor((y-g.oy)/g.s)];
@@ -5054,7 +5109,25 @@ fogPaint=function(wx,wy){const sc=scenes[act];fogApply(sc,tlBrush(sc,wx,wy,brush
 fogFlush=function(){const sc=scenes[act];if(!sc||!fq.k||!fq.k.size)return;const ks=[...fq.k],C=fogCells(sc),bits=fogBlk(sc),[W,H]=WH(sc),bw=Math.ceil(W/B),bh=Math.ceil(H/B),bl=new Set(),ca=[],cd=[];fq.k.clear();
  for(const k of ks){(C[k]?ca:cd).push(k);const[x0,y0,x1,y1]=cellBox(sc.g,...k.split(',').map(Number));for(let j=Math.max(0,Math.floor(y0/B));j<=Math.min(bh-1,Math.floor(y1/B));j++)for(let i=Math.max(0,Math.floor(x0/B));i<=Math.min(bw-1,Math.floor(x1/B));i++)bl.add(j*bw+i)}
  const rev=[],hid=[];bl.forEach(i=>(bits[i]?rev:hid).push(i));fogSync(rev,hid,ca,cd);saveScenes();commitSoon()};
-fogSync=async function(rev,hid,ca=[],cd=[]){const sc=scenes[act];if(role!='gm'||!sc)return;for(const m of members.values()){const c=m.conn;if(!c||!c.open)continue;if(hid.length||ca.length||cd.length)c.send(await seal({t:'fg',id:sc.id,del:hid,ca,cd}));if(rev.length)await sendChunks(c,sc,rev)}sendDelta()};
+/* every player gets one batch (fog cells, the tiles of the cells now revealed, picture blocks), all players at the same time */
+fogSync=async function(rev,hid,ca=[],cd=[]){const sc=scenes[act];if(role!='gm'||!sc)return;const cells=[...ca,...cd];await Promise.all([...members.values()].filter(m=>m.conn&&m.conn.open).map(m=>sendChunks(m.conn,sc,rev,{del:hid,cells})));sendDelta()};
+/* the tiles of the revealed cells only (what a player is sent in a scene message); hidden cells never leave the GM's page */
+function tlRev(sc){if(!sc.tl)return;const C=fogCells(sc),o={g:{},o:{},z:{}};let n=0;for(const l of'goz')for(const k in sc.tl[l])if(C[k]===1){o[l][k]=sc.tl[l][k];n++}return n?o:void 0}
+/* player: the picture blocks are kept in 512 px canvases, so a redraw is a few drawImage calls and not one per 32 px block (a big revealed map made every redraw take hundreds of ms) */
+const PFC=new WeakMap();
+function pfPut(sc,i,im){const bw=Math.ceil(WH(sc)[0]/B),bx=i%bw,by=Math.floor(i/bw),k=(bx>>4)+','+(by>>4);let m=PFC.get(sc),c;m||PFC.set(sc,m=new Map);c=m.get(k);
+ if(!c){if(!im)return;c=document.createElement('canvas');c.width=c.height=512;m.set(k,c)}const x=c.getContext('2d'),X=(bx&15)*B,Y=(by&15)*B;im?x.drawImage(im,X,Y,B,B):x.clearRect(X,Y,B,B)}
+function pfDraw(x,sc){const m=PFC.get(sc);if(!m)return;const e=.5/(view.k*(window.devicePixelRatio||1));for(const[k,c]of m){const[i,j]=k.split(',');x.drawImage(c,i*512-e,j*512-e,512+2*e,512+2*e)}}
+/* player: a batch is applied in one go, after its pictures are decoded, so the change appears at once. Tile cells in cells that are not revealed are dropped, and hidden cells lose their tiles */
+async function btIn(m){const sc=pscene;if(!sc||ST(m.id,12)!==sc.id)return;const[W,H]=WH(sc),n=Math.ceil(W/B)*Math.ceil(H/B),ims=[];
+ if(Array.isArray(m.add))m.add.slice(0,4000).forEach(a=>{if(Array.isArray(a)&&Number.isInteger(a[0])&&a[0]>=0&&a[0]<n&&jpeg(a[1],12000)){const im=new Image();im.src=a[1];ims.push([a[0],im])}});
+ await Promise.race([Promise.all(ims.map(([,im])=>im.decode().catch(()=>0))),new Promise(r=>setTimeout(r,8000))]);if(pscene!==sc)return;   // a picture that never decodes must not hold up everything behind it
+ fogIn(m);if(Array.isArray(m.del))m.del.slice(0,20000).forEach(i=>{if(Number.isInteger(i)&&i>=0&&i<n)pfPut(sc,i,null)});
+ if(Array.isArray(m.cd)&&sc.tl)for(const k of m.cd.slice(0,20000))if(fk(k)){const[a,b]=k.split(',').map(Number);for(const l of'goz')if(k in sc.tl[l]){delete sc.tl[l][k];bump(sc.tl,-1);tlDirty(sc,l,a,b)}}
+ ims.forEach(([i,im])=>im.naturalWidth&&pfPut(sc,i,im));
+ if(m.d)tlIn({id:m.id,d:m.d});drawMap()}
+/* batches and what must not overtake them are handled in the order they arrived */
+{let pq=Promise.resolve();const _op=onPL;onPL=function(m){if(m&&(m.t=='bt'||m.t=='fg'||m.t=='td'||m.t=='sd'||m.t=='scene')){pq=pq.then(()=>m.t=='bt'?btIn(m):_op(m)).catch(e=>console.error(e));return}return _op(m)}}
 /* the grid editor's Fog section (replaces the block one) */
 function fogSec(sc){sec('f','Fog of war',b=>{const fb=btn('Fog of war: '+(sc.fog.on?'On':'Off'),()=>{sc.fog.on=sc.fog.on?0:1;if(!sc.fog.on&&fogTool){tool='sel';fogTool=null;cv.style.cursor=''}mapUI();drawMap();sceneAll();saveScenes();commit()});fb.classList.toggle('on',!!sc.fog.on);b.append(fb);
  if(sc.fog.on){const bs=el('select');bs.setAttribute('aria-label','Fog brush size in cells');[1,2,3,4,6,8,12].forEach(v=>{const o=el('option',null,v+(v==1?' cell':' cells'));o.value=v;bs.append(o)});bs.value=brush;bs.onchange=()=>brush=+bs.value;
@@ -5233,7 +5306,7 @@ function edgeOf(sc){const[W,H]=WH(sc),g=sc.g,k=W+','+H+gsig(g),h=EDG.get(sc);if(
 /* night also covers the part of the edge cells outside the map picture */
 function edgeNight(x,sc,W,H){const n=sc.nt;if(!n||!n.on)return;const e=edgeOf(sc);if(e[0]>=0&&e[1]>=0&&e[2]<=W&&e[3]<=H)return;x.save();x.globalCompositeOperation='multiply';x.globalAlpha=n.a/100;x.fillStyle='rgb('+NTCOL+')';x.beginPath();x.rect(e[0],e[1],e[2]-e[0],e[3]-e[1]);x.rect(0,0,W,H);x.fill('evenodd');x.restore()}
 
-/* ---- UI additions (70-ui): names switch, token crop, token library, dead tokens, shape icons, "back to the map" ---- */
+/* ---- UI additions (70-ui): names switch, token and character crop, token library, dead tokens, shape icons, "back to the map" ---- */
 let tokNames=true,mapBack=0;try{tokNames=localStorage.getItem('codexnames')!='0'}catch(e){}
 const closeOv=()=>mp.querySelectorAll('.tov,.tlb').forEach(n=>n.remove());
 addEventListener('keydown',e=>{if(e.key=='Escape'&&mapOpen&&mp.querySelector('.tov,.tlb')){e.preventDefault();e.stopImmediatePropagation();closeOv()}},true);
@@ -5257,24 +5330,20 @@ function libOpen(){closeOv();const p=el('div','tlb'),hd=el('div','tlh'),g=el('di
   lib.forEach((e,i)=>{const w=el('div','tlw'),c=el('button','tlc'),im=el('img'),x=el('button','x tlx','\u00d7');im.alt='';im.src=e.img;c.append(im,el('span',null,e.n||'Token'));c.onclick=()=>add(e);
    x.title='Remove from the library';x.setAttribute('aria-label','Remove '+(e.n||'token')+' from the library');x.onclick=()=>{lib.splice(i,1);saveLib();fill()};w.append(c,x);g.append(w)})};
  hd.append(el('h3',null,'Token library'),ib('\u2715','Close the library',closeOv));p.append(hd,g);fill();mp.append(p)}
-/* A dead token lies on its side under a dark veil with a skull; its picture still shows through. */
-const SKULL=new Path2D('M12 2C7.6 2 4.5 5.2 4.5 9.3C4.5 11.8 5.6 13.7 7.2 14.8V18H10V16.4H11.2V18H12.8V16.4H14V18H16.8V14.8C18.4 13.7 19.5 11.8 19.5 9.3C19.5 5.2 16.4 2 12 2Z');
-function drawDead(x,r){x.fillStyle='rgba(0,0,0,.62)';x.beginPath();x.arc(0,0,r,0,7);x.fill();x.save();const k=r*1.2/16;x.scale(k,k);x.translate(-12,-10);x.lineJoin='round';x.lineWidth=1.4;x.strokeStyle='#000';x.fillStyle='#eee';x.stroke(SKULL);x.fill(SKULL);
- x.fillStyle='#000';[9,15].forEach(a=>{x.beginPath();x.arc(a,9.6,2.1,0,7);x.fill()});x.beginPath();x.moveTo(12,12);x.lineTo(10.9,14.2);x.lineTo(13.1,14.2);x.fill();x.restore()}
-/* A character's token picture: a square cut from the centre of the full portrait when the GM holds the sheet, else of the shared thumbnail. */
-function charPic(slot,th,sc,cb){const m=[...members.values()].find(z=>z.slot===slot),p=m&&m.sheet&&m.sheet.portrait&&m.sheet.portrait.src,u=/^data:image\//.test(p)?p:th;if(!u)return;const im=new Image();im.onload=()=>{try{cb(tokImg(im,sc))}catch(e){th&&cb(th)}};im.src=u}
+/* A dead token lies on its side under a dark veil with a skull (drawSkull, in 71-gallery/skull.js); its picture still shows through. */
+function drawDead(x,r){x.fillStyle='rgba(0,0,0,.62)';x.beginPath();x.arc(0,0,r,0,7);x.fill();drawSkull(x,r)}
+/* A placed character token goes to the map centre, or the nearest free spot to the right and below it, so tokens do not stack. */
+function freeSpot(sc){const[W,H]=WH(sc),s=sc.g.s;let x=W/2,y=H/2;for(let n=0;n<400&&sc.tk.some(t=>Math.hypot(t.x-x,t.y-y)<s/2);n++){x+=s;if(x>W-s/2){x=W/2;y+=s}}return[x,y]}
+/* A character token is cropped in the same dialog, starting at the centre square, from the full portrait when this user holds the sheet (a player: their own; the GM: any player's), else from the shared thumbnail. done() gets the cropped canvas, or null when there is no picture. */
+function charCrop(slot,th,done){const m=slot===mySlot?{sheet:mine()}:[...members.values()].find(z=>z.slot===slot),p=m&&m.sheet&&m.sheet.portrait&&m.sheet.portrait.src,u=/^data:image\//.test(p)?p:th;if(!u)return done(null);const im=new Image();im.onload=()=>cropPick(im,done);im.onerror=()=>done(null);im.src=u}
 const SHI={brush:'<path d="M20 4L11 13"/><path d="M11 13c-3.5-.5-6 1.5-6 4.5 0 1.5-1 2.5-2 3 5 1 11-1 8-7.5z"/>',square:'<rect x="4" y="4" width="16" height="16" fill="currentColor"/>',circle:'<circle cx="12" cy="12" r="8" fill="currentColor"/>',cone:'<path d="M12 3L21 21H3z" fill="currentColor"/>',line:'<path d="M4 20L20 4" stroke-width="3.5"/>',hsquare:'<rect x="4" y="4" width="16" height="16"/>',hcircle:'<circle cx="12" cy="12" r="8"/>'};
-/* ---- Gallery (70-ui): the sheet has no gallery, so this lists the portrait and every entry picture; a click opens the picture in the viewer ---- */
-const gal=el('div');gal.id='gal';gal.innerHTML='<div class="gb"><div class="gh"><h3>Gallery</h3><button class="x" aria-label="Close the gallery">\u00d7</button></div><div class="gg"></div></div>';document.body.append(gal);
-const closeGal=()=>gal.classList.remove('on');
-gal.onclick=e=>{if(e.target===gal||e.target.closest('.gh .x'))closeGal()};
-const isImg=s=>typeof s=='string'&&s.startsWith('data:image/');
-function galItems(){const o=[];if(S.portrait&&isImg(S.portrait.src))o.push({s:S.portrait.src,t:S.portrait.src,n:'Portrait'});
- const walk=(v,d)=>{if(!v||typeof v!='object'||d>6)return;if(!Array.isArray(v)&&isImg(v.img))o.push({s:isImg(v.big)?v.big:v.img,t:v.img,n:typeof v.n=='string'&&v.n?v.n:'Picture'});for(const k in v)if(k!='portrait'&&k!='cmp')walk(v[k],d+1)};
- walk(S,0);return o}
-A.gal=()=>{const g=gal.querySelector('.gg'),L=galItems();g.replaceChildren();if(!L.length)g.append(el('div','sub','No pictures yet. Add a portrait, or click the square beside an entry to give it a picture.'));
- L.forEach(i=>{const b=el('button','gi'),m=el('img');m.alt='';m.src=i.t;b.append(m,el('span',null,i.n));b.onclick=()=>openLB(i.s);g.append(b)});gal.classList.add('on')};
-addEventListener('keydown',e=>{if(e.key=='Escape'&&gal.classList.contains('on')&&!LB.classList.contains('on')){e.stopImmediatePropagation();closeGal()}},true);
+/* Dead-token skull (71-gallery): a black-and-white ink engraving on a 100x120 box, baked as Path2D data (jagged cracked bone, hatched shadows, hollow sockets, broken fangs); resolution independent, transparent outside the bone. */
+const SKP=s=>new Path2D(s),SKB=SKP('M50 2.8L43.8 3.9L37.7 4.4L32.1 7.5L25.9 9.7L20.8 16.2L16.1 22L13.5 28.8L10.8 36.2L9.6 45.8L13.1 54.2L11.6 59.9L17.3 65L20.7 70.1L20.4 75.9L24.3 81.6L26.2 88.2L26.7 98.8L26.4 105.2L27.4 111.2L31.2 110.4L31.6 98.8L32 106.1L32.6 114.3L35.9 113.5L36.1 106.9L37.3 100.4L37.5 109L41.5 108.1L42.4 100.3L42.5 100.7L46.4 99.5L46.9 98.8L47.8 106.8L47.7 115L51.5 114.2L51.7 107.8L52.2 101.6L53 112.3L56.5 111.6L58.1 100.4L58.3 102.9L62.3 102.3L62.9 100.4L63.2 106.6L63.8 113.1L67.5 111.9L67.8 100.8L68.8 109.8L72.7 109.1L73 100.6L73 91.8L75.7 86.2L81.3 80.8L80.2 74.9L78.3 69.9L83.6 65.6L87.6 59L86.8 52.2L89.9 46.1L90.4 38L87.7 29.7L85.1 22L80.3 16.3L76 11.1L70 7.8L64 5L56.7 4.1Z'),SKH=['M22.3 47L25 40.8L29.2 39.4L32.7 38.1L36.9 38.8L41 40.3L45.9 43.7L47.3 48.3L48.2 51.8L46.3 55.8L44.8 60.3L42.2 62.5L38.9 65L35 65.2L30.6 65.2L28.2 62.1L25.2 60L22.1 53.6Z','M54.3 46.4L58.3 40.8L61.2 39.4L65 38.4L69.2 38L72.7 38.1L79.1 42.4L79.4 45.7L80 50.4L78.8 53.7L77.1 58.2L74.3 60.5L70.9 62.7L67.3 63.6L62.7 64L56.9 60.1L54.3 53.6L54 50.3Z','M50.2 66.2L47.8 68.8L46.2 72.2L44.2 76.2L43.2 79.9L43.9 85L47.8 86.7L50 85.2L52.3 87L56.3 85.3L56.9 80.3L55.5 76.1L54.1 72.2L51.7 69.3Z'].map(SKP),SKN=SKP('M50 85.500L47 77L50 80L53 77Z'),SKC=SKP('M57 4L60 11L55 16.500L63 23L58.500 29L67.500 37L64 44M63 23L72 21.500L77 27L75 32M58.500 29L55 36L57.500 40.500M67.500 37L76 38.500L79 44M55 16.500L50 18.500M64 44L66 52'),SKT=SKP('M31.7 90L31.7 99M36.9 90L36.9 100.3M42.1 90L42.1 99.9M47.3 90L47.3 99.1M52.5 90L52.5 101.6M57.7 90L57.7 100.2M62.9 90L62.9 100.6M68.1 90L68.1 100.4M26.500 89.500L73.500 89.500'),SKG=SKP(''),SKA=SKP('M10 42C10 20 26 7 42 4C27 14 22 27 24 42C25 53 26 60 23 70L21 71C19 66 13 63 12 58C14 52 10 47 10 42ZM90 40C90 18 74 6 58 4C72 12 78 26 77 40C76 50 77 58 79 66L82 66C86 63 88 59 88 56C87 50 91 46 90 40ZM20 66L30 68L42 66L43 84L24 88L20 76Z M58 66L72 68L80 66L80 80L57 88ZM26 90L28 111L34 113L34 90Z M66 90L68 112L74 106L74 90ZM22 46L44 41L47 36L34 34L24 40Z M54 44L58 35L70 33L80 38L79 46Z'),SKD=SKP('M10 52C11 36 14 24 22 14C18 28 17 44 20 58L22 70L16 66ZM90 50C89 34 85 22 78 14C82 28 83 44 80 58L79 68L86 63ZM24 66C32 69 40 68 44 65L45 72L30 73Z M56 65L60 68L74 69L79 66L78 72L60 73ZM43 66L46.500 62L43 54Z M57 66L54 60L56 54ZM26 90L28 106L31 90Z M70 90L72 106L74 90Z M44 88L56 88L55 92L45 92ZM24 36L33 33L40 35L33 38Z M56 36L66 33L76 36L66 38Z'),
+ SKL=[1,-1].map(d=>{let p='';for(let i=-120;i<220;i+=2.1)p+='M'+i+' 0L'+(i-120*d)+' 120';return SKP(p)});
+function drawSkull(x,r){x.save();x.scale(r*1.45/120,r*1.45/120);x.translate(-50,-60);x.lineJoin=x.lineCap='round';x.globalAlpha=.88;x.fillStyle='#fff';x.fill(SKB);x.globalAlpha=1;
+ x.save();x.clip(SKB);x.strokeStyle='#000';x.lineWidth=.8;[[SKA,SKL[0],.8],[SKD,SKL[1],.9]].forEach(([c,h,a])=>{x.save();x.clip(c);x.globalAlpha=a;x.stroke(h);x.restore()});x.restore();
+ x.fillStyle='#000';SKH.forEach(h=>x.fill(h));x.fill(SKG);x.fillStyle='#fff';x.fill(SKN);
+ x.strokeStyle='#000';x.lineWidth=1;x.stroke(SKT);x.lineWidth=2.2;x.stroke(SKC);x.lineWidth=2.4;x.stroke(SKB);x.restore()}
 
 let askedFor=null;const rj=el('div');rj.id='rj';document.body.append(rj);
 function showRejoin(t){rj.replaceChildren();const b=el('div');b.append(el('div',null,t.name?'This character belongs to the campaign "'+t.name+'". Rejoin it?':'This character belongs to a campaign. Rejoin it?'));const r=el('div','r');
